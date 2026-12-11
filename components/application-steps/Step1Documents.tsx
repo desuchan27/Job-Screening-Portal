@@ -19,6 +19,11 @@ interface Step1Props {
   onPrefillLoadingEvent?: (event: "start" | "end") => void;
 }
 
+// startUpload reports failures through onUploadError instead of throwing. FORBIDDEN carries the server's message (the applicant session expired).
+function alertUploadError(error: Pick<Error, "message"> & { code: string }, fallback: string) {
+  alert(error.code === "FORBIDDEN" ? error.message : fallback);
+}
+
 export default function Step1Documents({
   data,
   updateData,
@@ -90,7 +95,9 @@ interface ApplicantImageUploadProps {
 function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const { startUpload } = useUploadThing("applicantPhoto");
+  const { startUpload } = useUploadThing("applicantPhoto", {
+    onUploadError: (error) => alertUploadError(error, "Failed to upload photo. Please try again."),
+  });
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -100,7 +107,7 @@ function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadProps) {
     try {
       const result = await startUpload([file]);
       if (result && result[0]) {
-        onChange(result[0].url);
+        onChange(result[0].ufsUrl);
       }
     } catch (error) {
       console.error("Upload error:", error);
@@ -274,7 +281,9 @@ function DynamicFileUpload({
   }
 
 
-  const { startUpload } = useUploadThing("requirementDocument");
+  const { startUpload } = useUploadThing("requirementDocument", {
+    onUploadError: (error) => alertUploadError(error, "Failed to upload file. Please try again."),
+  });
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -288,17 +297,17 @@ function DynamicFileUpload({
       if (isMultiple) {
         // Add to existing array
         const currentUrls = Array.isArray(value) ? value : [];
-        const newUrls = result.map((r) => r.url);
+        const newUrls = result.map((r) => r.ufsUrl);
         onChange([...currentUrls, ...newUrls]);
         // Trigger completion for the last uploaded file (or all if we supported batched analysis)
         if (onUploadComplete && result.length > 0) {
-           onUploadComplete(result[result.length - 1].url);
+           onUploadComplete(result[result.length - 1].ufsUrl);
         }
       } else {
         // Single file
-        onChange(result[0].url);
+        onChange(result[0].ufsUrl);
         if (onUploadComplete) {
-           onUploadComplete(result[0].url);
+           onUploadComplete(result[0].ufsUrl);
         }
       }
     } catch (error) {
@@ -419,11 +428,11 @@ function DynamicFileUpload({
                                   ? value
                                   : [];
                                 const newUrls = [...currentUrls];
-                                newUrls[index] = result[0].url;
+                                newUrls[index] = result[0].ufsUrl;
                                 onChange(newUrls);
                                 
                                 if (onUploadComplete) {
-                                   onUploadComplete(result[0].url);
+                                   onUploadComplete(result[0].ufsUrl);
                                 }
                               }
                             } catch (error) {
