@@ -1,49 +1,33 @@
+import type { NextRequest } from "next/server";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
+import { UploadThingError } from "uploadthing/server";
+import {
+  APPLICANT_SESSION_COOKIE,
+  verifyApplicantSessionToken,
+} from "@/server/applicant-session";
 
 const f = createUploadthing();
 
+// Reads the cookie from the request, not next/headers: uploadthing runs middleware inside Effect fibers, which can lose the async request context.
+function requireApplicantSession({ req }: { req: NextRequest }) {
+  const sessionId = verifyApplicantSessionToken(req.cookies.get(APPLICANT_SESSION_COOKIE)?.value);
+  if (!sessionId) {
+    throw new UploadThingError({ code: "FORBIDDEN", message: "Your session expired. Reload the page." });
+  }
+  return { sessionId };
+}
+
 export const ourFileRouter = {
-  // PDF uploader for documents
-  pdfUploader: f({ pdf: { maxFileSize: "4MB", maxFileCount: 1 } })
-    .onUploadComplete(async ({ file }) => {
-      console.log("PDF uploaded:", file.ufsUrl);
-      return { url: file.ufsUrl };
-    }),
+  applicantPhoto: f({ image: { maxFileSize: "2MB", maxFileCount: 1 } })
+    .middleware(requireApplicantSession)
+    .onUploadComplete(({ file }) => ({ url: file.ufsUrl })),
 
-  // Image uploader for 1x1 photo
-  imageUploader: f({ image: { maxFileSize: "2MB", maxFileCount: 1 } })
-    .onUploadComplete(async ({ file }) => {
-      console.log("Image uploaded:", file.ufsUrl);
-      return { url: file.ufsUrl };
-    }),
-
-  // Multiple certificates uploader
-  certificatesUploader: f({ pdf: { maxFileSize: "4MB", maxFileCount: 10 } })
-    .onUploadComplete(async ({ file }) => {
-      console.log("Certificate uploaded:", file.ufsUrl);
-      return { url: file.ufsUrl };
-    }),
-
-  // Multiple images uploader
-  multipleImageUploader: f({ image: { maxFileSize: "4MB", maxFileCount: 10 } })
-    .onUploadComplete(async ({ file }) => {
-      console.log("Multiple image uploaded:", file.ufsUrl);
-      return { url: file.ufsUrl };
-    }),
-
-  // PDF or Image uploader (single)
-  pdfOrImageUploader: f({ pdf: { maxFileSize: "4MB", maxFileCount: 1 }, image: { maxFileSize: "4MB", maxFileCount: 1 } })
-    .onUploadComplete(async ({ file }) => {
-      console.log("PDF/Image uploaded:", file.ufsUrl);
-      return { url: file.ufsUrl };
-    }),
-
-  // PDF or Image uploader (multiple)
-  multiplePdfOrImageUploader: f({ pdf: { maxFileSize: "4MB", maxFileCount: 10 }, image: { maxFileSize: "4MB", maxFileCount: 10 } })
-    .onUploadComplete(async ({ file }) => {
-      console.log("Multiple PDF/Image uploaded:", file.ufsUrl);
-      return { url: file.ufsUrl };
-    }),
+  requirementDocument: f({
+    pdf: { maxFileSize: "4MB", maxFileCount: 10 },
+    image: { maxFileSize: "4MB", maxFileCount: 10 },
+  })
+    .middleware(requireApplicantSession)
+    .onUploadComplete(({ file }) => ({ url: file.ufsUrl })),
 } satisfies FileRouter;
 
 export type OurFileRouter = typeof ourFileRouter;
