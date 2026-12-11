@@ -19,6 +19,11 @@ interface Step1Props {
   onPrefillLoadingEvent?: (event: "start" | "end") => void;
 }
 
+// startUpload reports failures through onUploadError instead of throwing. FORBIDDEN carries the server's message (the applicant session expired).
+function alertUploadError(error: Pick<Error, "message"> & { code: string }, fallback: string) {
+  alert(error.code === "FORBIDDEN" ? error.message : fallback);
+}
+
 export default function Step1Documents({
   data,
   updateData,
@@ -90,7 +95,9 @@ interface ApplicantImageUploadProps {
 function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const { startUpload } = useUploadThing("imageUploader");
+  const { startUpload } = useUploadThing("applicantPhoto", {
+    onUploadError: (error) => alertUploadError(error, "Failed to upload photo. Please try again."),
+  });
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -98,18 +105,9 @@ function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadProps) {
 
     setIsUploading(true);
     try {
-      // Delete old file if exists
-      if (value) {
-        await fetch("/api/uploadthing/delete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fileUrl: value }),
-        });
-      }
-
       const result = await startUpload([file]);
       if (result && result[0]) {
-        onChange(result[0].url);
+        onChange(result[0].ufsUrl);
       }
     } catch (error) {
       console.error("Upload error:", error);
@@ -270,17 +268,6 @@ function DynamicFileUpload({
   const supportsImage = allowedTypes.includes("image");
 
   const isMultiple = requirement.acceptsMultiple ?? requirement.accepts_multiple;
-  
-  // @ts-ignore - Ignore exact keyof matching for dynamic flexibility
-  let endpoint: any = "pdfUploader";
-  
-  if (supportsPdf && supportsImage) {
-    endpoint = isMultiple ? "multiplePdfOrImageUploader" : "pdfOrImageUploader";
-  } else if (supportsImage && !supportsPdf) {
-    endpoint = isMultiple ? "multipleImageUploader" : "imageUploader";
-  } else {
-    endpoint = isMultiple ? "certificatesUploader" : "pdfUploader";
-  }
 
   // Generate label and accept props
   let typeLabel = "PDF";
@@ -294,7 +281,9 @@ function DynamicFileUpload({
   }
 
 
-  const { startUpload } = useUploadThing(endpoint);
+  const { startUpload } = useUploadThing("requirementDocument", {
+    onUploadError: (error) => alertUploadError(error, "Failed to upload file. Please try again."),
+  });
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -302,32 +291,23 @@ function DynamicFileUpload({
 
     setIsUploading(true);
     try {
-      // Delete old file if replacing single file
-      if (!isMultiple && typeof value === "string" && value) {
-        await fetch("/api/uploadthing/delete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fileUrl: value }),
-        });
-      }
-
       const result = await startUpload(files);
       if (!result) return;
 
       if (isMultiple) {
         // Add to existing array
         const currentUrls = Array.isArray(value) ? value : [];
-        const newUrls = result.map((r) => r.url);
+        const newUrls = result.map((r) => r.ufsUrl);
         onChange([...currentUrls, ...newUrls]);
         // Trigger completion for the last uploaded file (or all if we supported batched analysis)
         if (onUploadComplete && result.length > 0) {
-           onUploadComplete(result[result.length - 1].url);
+           onUploadComplete(result[result.length - 1].ufsUrl);
         }
       } else {
         // Single file
-        onChange(result[0].url);
+        onChange(result[0].ufsUrl);
         if (onUploadComplete) {
-           onUploadComplete(result[0].url);
+           onUploadComplete(result[0].ufsUrl);
         }
       }
     } catch (error) {
@@ -338,28 +318,12 @@ function DynamicFileUpload({
     }
   };
 
-  const handleRemove = async (index?: number) => {
+  // Removing only forgets the file; owned server-side deletion arrives with the upload registry (API-08).
+  const handleRemove = (index?: number) => {
     if (isMultiple && typeof index === "number") {
       const currentUrls = Array.isArray(value) ? value : [];
-      const urlToDelete = currentUrls[index];
-
-      // Delete from UploadThing
-      if (urlToDelete) {
-        await fetch("/api/uploadthing/delete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fileUrl: urlToDelete }),
-        });
-      }
-
       onChange(currentUrls.filter((_, i) => i !== index));
     } else if (typeof value === "string") {
-      // Delete single file
-      await fetch("/api/uploadthing/delete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fileUrl: value }),
-      });
       onChange(isMultiple ? [] : "");
     }
   };
@@ -458,25 +422,17 @@ function DynamicFileUpload({
                             setUploadingIndex(index);
                             setIsUploading(true);
                             try {
-                              // Delete old file
-                              await fetch("/api/uploadthing/delete", {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ fileUrl: url }),
-                              });
-
-                              // Upload new file
                               const result = await startUpload([file]);
                               if (result && result[0]) {
                                 const currentUrls = Array.isArray(value)
                                   ? value
                                   : [];
                                 const newUrls = [...currentUrls];
-                                newUrls[index] = result[0].url;
+                                newUrls[index] = result[0].ufsUrl;
                                 onChange(newUrls);
                                 
                                 if (onUploadComplete) {
-                                   onUploadComplete(result[0].url);
+                                   onUploadComplete(result[0].ufsUrl);
                                 }
                               }
                             } catch (error) {
