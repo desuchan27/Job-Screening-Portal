@@ -30,5 +30,9 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "@effect/platform": "0.97.4"
   }
 }
