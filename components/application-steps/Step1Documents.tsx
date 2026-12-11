@@ -90,7 +90,7 @@ interface ApplicantImageUploadProps {
 function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const { startUpload } = useUploadThing("imageUploader");
+  const { startUpload } = useUploadThing("applicantPhoto");
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -98,15 +98,6 @@ function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadProps) {
 
     setIsUploading(true);
     try {
-      // Delete old file if exists
-      if (value) {
-        await fetch("/api/uploadthing/delete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fileUrl: value }),
-        });
-      }
-
       const result = await startUpload([file]);
       if (result && result[0]) {
         onChange(result[0].url);
@@ -270,17 +261,6 @@ function DynamicFileUpload({
   const supportsImage = allowedTypes.includes("image");
 
   const isMultiple = requirement.acceptsMultiple ?? requirement.accepts_multiple;
-  
-  // @ts-ignore - Ignore exact keyof matching for dynamic flexibility
-  let endpoint: any = "pdfUploader";
-  
-  if (supportsPdf && supportsImage) {
-    endpoint = isMultiple ? "multiplePdfOrImageUploader" : "pdfOrImageUploader";
-  } else if (supportsImage && !supportsPdf) {
-    endpoint = isMultiple ? "multipleImageUploader" : "imageUploader";
-  } else {
-    endpoint = isMultiple ? "certificatesUploader" : "pdfUploader";
-  }
 
   // Generate label and accept props
   let typeLabel = "PDF";
@@ -294,7 +274,7 @@ function DynamicFileUpload({
   }
 
 
-  const { startUpload } = useUploadThing(endpoint);
+  const { startUpload } = useUploadThing("requirementDocument");
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -302,15 +282,6 @@ function DynamicFileUpload({
 
     setIsUploading(true);
     try {
-      // Delete old file if replacing single file
-      if (!isMultiple && typeof value === "string" && value) {
-        await fetch("/api/uploadthing/delete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fileUrl: value }),
-        });
-      }
-
       const result = await startUpload(files);
       if (!result) return;
 
@@ -338,28 +309,12 @@ function DynamicFileUpload({
     }
   };
 
-  const handleRemove = async (index?: number) => {
+  // Removing only forgets the file; owned server-side deletion arrives with the upload registry (API-08).
+  const handleRemove = (index?: number) => {
     if (isMultiple && typeof index === "number") {
       const currentUrls = Array.isArray(value) ? value : [];
-      const urlToDelete = currentUrls[index];
-
-      // Delete from UploadThing
-      if (urlToDelete) {
-        await fetch("/api/uploadthing/delete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fileUrl: urlToDelete }),
-        });
-      }
-
       onChange(currentUrls.filter((_, i) => i !== index));
     } else if (typeof value === "string") {
-      // Delete single file
-      await fetch("/api/uploadthing/delete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fileUrl: value }),
-      });
       onChange(isMultiple ? [] : "");
     }
   };
@@ -458,14 +413,6 @@ function DynamicFileUpload({
                             setUploadingIndex(index);
                             setIsUploading(true);
                             try {
-                              // Delete old file
-                              await fetch("/api/uploadthing/delete", {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ fileUrl: url }),
-                              });
-
-                              // Upload new file
                               const result = await startUpload([file]);
                               if (result && result[0]) {
                                 const currentUrls = Array.isArray(value)
