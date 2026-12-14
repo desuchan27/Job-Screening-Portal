@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { EmailVerification, normalizeEmail, type VerifiedEmail } from "@/components/application/email-verification";
 import { TurnstileField } from "@/components/application/turnstile-field";
 import { fileKeyFromUrl } from "@/lib/file-keys";
+import { PRIVACY_NOTICE_VERSION } from "@/lib/privacy";
+import Link from "next/link";
 import { submitApplication as submitToApi } from "@/server/actions/application";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 import JobCard from "@/components/JobCard";
@@ -177,6 +179,7 @@ export default function ApplicationForm({
   const router = useRouter();
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [consent, setConsent] = useState({ dataPrivacy: false, accuracy: false });
   const [showJobDetailsModal, setShowJobDetailsModal] = useState(false);
   const [showGoBackConfirmation, setShowGoBackConfirmation] = useState(false);
 
@@ -354,6 +357,7 @@ export default function ApplicationForm({
         documents: buildDocuments(),
         responses: formData.applicationFormResponses,
         turnstileToken,
+        consent: { ...consent, noticeVersion: PRIVACY_NOTICE_VERSION },
       });
       if (!result.ok) {
         if (result.code === "EMAIL_NOT_VERIFIED") {
@@ -468,7 +472,7 @@ export default function ApplicationForm({
                   {isWaitingForPrefillBeforeNext ? "Preparing form" : "Next"}
                 </Button>
               ) : (
-                <Button variant="accent" onClick={handleSubmit} disabled={!canProceed()} isLoading={isSubmitting}>Submit Application</Button>
+                <Button variant="accent" onClick={handleSubmit} disabled={!canProceed() || !consent.dataPrivacy || !consent.accuracy} isLoading={isSubmitting}>Submit Application</Button>
               )}
             </div>
 
@@ -480,6 +484,35 @@ export default function ApplicationForm({
                 <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                   <div className="h-full w-2/3 bg-linear-to-r from-blue-500 to-cyan-400 rounded-full animate-pulse" />
                 </div>
+              </div>
+            )}
+
+            {currentStep === totalSteps && (
+              <div className="mt-4 flex flex-col gap-3 p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                <label className="flex items-start gap-3 text-sm text-gray-900">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={consent.dataPrivacy}
+                    onChange={(e) => setConsent((prev) => ({ ...prev, dataPrivacy: e.target.checked }))}
+                  />
+                  <span>
+                    I have read the{" "}
+                    <Link href="/privacy" target="_blank" className="underline font-medium">
+                      Privacy Notice
+                    </Link>{" "}
+                    and agree to the processing of my personal data for this application.
+                  </span>
+                </label>
+                <label className="flex items-start gap-3 text-sm text-gray-900">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={consent.accuracy}
+                    onChange={(e) => setConsent((prev) => ({ ...prev, accuracy: e.target.checked }))}
+                  />
+                  <span>I confirm that the information and documents I submitted are true and correct.</span>
+                </label>
               </div>
             )}
 
