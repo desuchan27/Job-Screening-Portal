@@ -5,37 +5,15 @@ import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { Search, Filter, ChevronDown, ChevronUp } from "lucide-react";
 import JobCard from "@/components/JobCard";
 import { Input } from "@/components/forms/input";
-import { JobPosting } from "@/lib/types";
+import type { JobPosting } from "@/lib/types";
 
-export default function Home() {
-  const [jobs, setJobs] = useState<JobPosting[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [experienceFilter, setExperienceFilter] = useState("");
   const [jobStatusFilter, setJobStatusFilter] = useState<'all' | 'open' | 'closed'>("all");
   const [sortBy, setSortBy] = useState<'latest' | 'name' | 'soonest'>("latest");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [showHeader, setShowHeader] = useState(true);
-
-  useEffect(() => {
-    async function fetchJobs() {
-      try {
-        const response = await fetch("/api/jobs");
-        if (!response.ok) {
-          throw new Error("Failed to fetch jobs");
-        }
-        const data = await response.json();
-        setJobs(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "An error occurred");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchJobs();
-  }, []);
 
   // Handle scroll to hide/show header with hysteresis to prevent jitter
   const handleScroll = useCallback(() => {
@@ -263,27 +241,7 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {loading && (
-          <div className="flex items-center justify-center min-h-[400px]">
-            <div className="flex flex-col items-center gap-4">
-              <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
-              <p className="text-gray-600 font-medium">
-                Loading job postings...
-              </p>
-            </div>
-          </div>
-        )}
-
-        {error && (
-          <div className="flex items-center justify-center min-h-[400px]">
-            <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md">
-              <h3 className="text-red-800 font-semibold mb-2">Error</h3>
-              <p className="text-red-600">{error}</p>
-            </div>
-          </div>
-        )}
-
-        {!loading && !error && jobs.length === 0 && (
+        {jobs.length === 0 && (
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="text-center">
               <svg
@@ -309,7 +267,7 @@ export default function Home() {
           </div>
         )}
 
-        {!loading && !error && jobs.length > 0 && (
+        {jobs.length > 0 && (
           <>
             <div className="mb-8">
               <h2 className="text-2xl font-bold text-gray-900">

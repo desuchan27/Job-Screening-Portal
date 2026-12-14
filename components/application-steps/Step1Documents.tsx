@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useUploadThing } from "@/lib/uploadthing";
 import { Button } from "@/components/buttons/button";
 import { FilePreviewModal } from "@/components/ui/file-preview-modal";
+import { fileKeyFromUrl } from "@/lib/file-keys";
+import { prefillApplication } from "@/server/actions/application";
 import type {
   Step1Data,
   JobRequirement,
@@ -15,7 +17,7 @@ interface Step1Props {
   updateData: (data: Partial<Step1Data>) => void;
   requirements: JobRequirement[];
   jobId: string;
-  onExtractedData: (result: any) => void;
+  onExtractedData: (result: PrefillResult) => void;
   onPrefillLoadingEvent?: (event: "start" | "end") => void;
 }
 
@@ -65,16 +67,13 @@ export default function Step1Documents({
             })
           }
           onUploadComplete={(url) => {
-             console.log("Upload complete for:", requirement.name, url);
-             // Check if this is a resume or cv to trigger extraction
              if (
                requirement.name.toLowerCase().includes("resume") ||
                requirement.name.toLowerCase().includes("cv") ||
                requirement.name.toLowerCase().includes("curriculum vitae")
              ) {
-                console.log("Triggering analysis for:", requirement.name);
                 onPrefillLoadingEvent?.("start");
-                void analyzeDocuments([url], jobId, onExtractedData, requirement.name)
+                void analyzeDocuments([url], jobId, onExtractedData, requirement.id)
                   .finally(() => {
                     onPrefillLoadingEvent?.("end");
                   });
@@ -564,62 +563,18 @@ function DynamicFileUpload({
   );
 }
 
-// Helper function to analyze documents
+export type PrefillResult = { dynamicFormValues: Record<string, string | string[]> };
+
+// Prefill is a convenience: if it fails, the applicant fills the form by hand.
 async function analyzeDocuments(
   fileUrls: string[],
   jobId: string,
-  onExtractedData: (result: any) => void,
-  requirementName?: string
+  onExtractedData: (result: PrefillResult) => void,
+  requirementId: string,
 ) {
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_AI_SCREENING_API_URL || "http://localhost:3000";
+  const documents = fileUrls.filter(Boolean).map((url) => ({ requirementId, fileKey: fileKeyFromUrl(url) }));
+  if (documents.length === 0) return;
 
-  try {
-    console.log("Analyzing documents:", fileUrls);
-    const documents = fileUrls
-      .map((url) => (typeof url === "string" ? url.trim() : ""))
-      .filter(Boolean)
-      .map((url) => ({
-        requirementName: (requirementName || "").trim(),
-        fileUrl: url,
-      }));
-
-    if (documents.length === 0) return;
-
-    const requestBody: Record<string, unknown> = {
-      documents,
-      jobId,
-      prefillMode: "all-groups",
-    };
-
-    // Keep single-file fields for backward compatibility with older extract API versions.
-    if (documents.length === 1) {
-      requestBody.fileUrl = documents[0].fileUrl;
-      requestBody.requirementName = documents[0].requirementName;
-    }
-
-    console.log("Fetching extraction from:", `${API_BASE_URL}/api/external/extract-personal-data`);
-    
-    const response = await fetch(
-      `${API_BASE_URL}/api/external/extract-personal-data`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody),
-      }
-    );
-
-    if (response.ok) {
-      const result = await response.json();
-      if (result.success) {
-        onExtractedData(result);
-      }
-    } else {
-        const errorText = await response.text();
-        console.error("External API extraction failed:", response.status, errorText);
-    }
-  } catch (error) {
-    console.error("Document analysis error:", error);
-    // Silently fail - don't disrupt user experience
-  }
+  const result = await prefillApplication({ jobId, documents, mode: "all-groups" });
+  if (result.ok) onExtractedData({ dynamicFormValues: result.data.values });
 }

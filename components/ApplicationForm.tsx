@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { checkExistingApplication } from "@/app/actions/application";
+import { fileKeyFromUrl } from "@/lib/file-keys";
+import { submitApplication as submitToApi } from "@/server/actions/application";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 import JobCard from "@/components/JobCard";
 
@@ -167,7 +168,8 @@ export default function ApplicationForm({
   const [activePrefillRequests, setActivePrefillRequests] = useState(0);
   const [pendingNextAfterPrefill, setPendingNextAfterPrefill] = useState(false);
   
-  const [showResubmitConfirmation, setShowResubmitConfirmation] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [verificationToken] = useState<string | null>(null);
   const [showJobDetailsModal, setShowJobDetailsModal] = useState(false);
   const [showGoBackConfirmation, setShowGoBackConfirmation] = useState(false);
 
@@ -306,122 +308,32 @@ export default function ApplicationForm({
     }
   };
 
-  const getMappedValue = (keys: string[]) => {
-      const responseEntries = Object.entries(formData.applicationFormResponses || {});
-      const normalizedMap = new Map<string, DynamicResponseValue>();
-
-      for (const [key, value] of responseEntries) {
-        const normalized = normalizeFieldKey(key);
-        if (!normalized) continue;
-        if (!normalizedMap.has(normalized)) {
-          normalizedMap.set(normalized, value);
-        }
-      }
-
-      for (const k of keys) {
-          if (formData.applicationFormResponses[k] !== undefined) {
-              return formData.applicationFormResponses[k];
-          }
-
-          const normalized = normalizeFieldKey(k);
-          if (!normalized) continue;
-
-          if (normalizedMap.has(normalized)) {
-            return normalizedMap.get(normalized);
-          }
-      }
-      return "";
-  };
-
-  const submitApplication = async () => {
-    setIsSubmitting(true);
-    try {
-      const API_BASE_URL = process.env.NEXT_PUBLIC_AI_SCREENING_API_URL || "http://localhost:3000";
-
-      const getMappedString = (keys: string[]) => {
-        const value = getMappedValue(keys);
-        if (typeof value !== "string") return "";
-        return value.trim();
-      };
-
-      const middleInitial = getMappedString(["middle_initial", "middle_name", "middleName"]);
-
-      const step2 = {
-        firstName: getMappedString(["first_name", "firstName"]),
-        middleName: middleInitial,
-        middleInitial,
-        lastName: getMappedString(["last_name", "lastName"]),
-        suffix: getMappedString(["suffix"]),
-        email: getMappedString(["email"]),
-        phone: getMappedString(["phone", "contact_number", "contactNumber"]),
-        address: getMappedString(["address", "home_address"]),
-        educationalAttainment: getMappedString(["educationalAttainment", "educational_attainment"]),
-        courseDegree: getMappedString(["courseDegree", "course_degree"]),
-        schoolGraduated: getMappedString(["schoolGraduated", "school_graduated", "school"]),
-        hearAboutUs: getMappedString(["hearAboutUs", "hear_about_us"]),
-        hearAboutUsDetails: getMappedString(["hearAboutUsDetails", "hear_about_us_details", "please_specify"]),
-        confirmCorrect: true, 
-      };
-
-      const step3 = {
-        willingToBeAssignedInButuan: getMappedString(["willingToBeAssignedInButuan", "willing_to_be_assigned_in_butuan"]),
-        willingToBeAssignedInButuanDetails: getMappedString(["willingToBeAssignedInButuanDetails", "willing_to_be_assigned"]),
-        willingToStartASAP: getMappedString(["willingToStartASAP", "willing_to_start_asap"]),
-        willingToStartASAPDetails: getMappedString(["willingToStartASAPDetails"]),
-        whyShouldWeHireYou: getMappedString(["whyShouldWeHireYou", "why_should_we_hire_you"]),
-        dataPrivacyConsent: true,
-        confirmDetailsCorrect: true,
-      };
-
-      const response = await fetch(`${API_BASE_URL}/api/external/submit-application`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jobId: job.id,
-          step1: formData.step1,
-          step2,
-          step3,
-          applicationFormResponses: formData.applicationFormResponses,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to submit application");
-      }
-
-      setShowSuccessModal(true);
-      setShowResubmitConfirmation(false);
-    } catch (error) {
-      console.error("Submission error:", error);
-      alert("Failed to submit application. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const buildDocuments = () =>
+    Object.entries(formData.step1.requirements).flatMap(([requirementId, value]) =>
+      (Array.isArray(value) ? value : [value])
+        .filter((url): url is string => Boolean(url))
+        .map((url) => ({ requirementId, fileKey: fileKeyFromUrl(url) })),
+    );
 
   const handleSubmit = async () => {
     if (!validateDynamicStep(currentStep - 2)) return;
 
-    if (showResubmitConfirmation) {
-      await submitApplication();
+    setIsSubmitting(true);
+    setSubmitError(null);
+    const result = await submitToApi({
+      jobId: job.id,
+      verificationToken: verificationToken ?? "",
+      photoKey: formData.step1.applicantImage ? fileKeyFromUrl(formData.step1.applicantImage) : null,
+      documents: buildDocuments(),
+      responses: formData.applicationFormResponses,
+    });
+    setIsSubmitting(false);
+
+    if (!result.ok) {
+      setSubmitError(result.code === "EMAIL_NOT_VERIFIED" ? "Verify your email address before submitting." : result.message);
       return;
     }
-
-    setIsSubmitting(true);
-    try {
-      const email = getMappedValue(["email"]);
-      const exists = email ? await checkExistingApplication(email, job.id) : false;
-
-      if (exists) {
-        setIsSubmitting(false);
-        setShowResubmitConfirmation(true);
-        return;
-      }
-      await submitApplication();
-    } catch (error) {
-      console.error("Error checking existing application:", error);
-      await submitApplication();
-    }
+    setShowSuccessModal(true);
   };
 
   const handleSuccessClose = () => {
@@ -526,6 +438,12 @@ export default function ApplicationForm({
               </div>
             )}
 
+            {submitError && (
+              <div role="alert" className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <p className="text-sm text-red-800">{submitError}</p>
+              </div>
+            )}
+
             {!canProceed() && (
               <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-sm text-yellow-800">Please fill in all required fields before proceeding.</p>
@@ -542,8 +460,6 @@ export default function ApplicationForm({
       </div>
 
       <SuccessModal isOpen={showSuccessModal} onClose={handleSuccessClose} title="Application Submitted!" message={`Thank you for applying for ${job.title}. We have received your application and will review it shortly. You will be notified via email about the next steps.`} buttonText="Back to Home" />
-
-      <ConfirmationModal isOpen={showResubmitConfirmation} onClose={() => { setShowResubmitConfirmation(false); window.location.href = "/"; }} onConfirm={handleSubmit} title="Existing Application Found" description={`We found an existing application for ${getMappedValue(["email"])} for this position. Do you want to resubmit your application?`} confirmText="Yes, Resubmit" cancelText="Cancel" variant="warning" isLoading={isSubmitting} />
 
       {showJobDetailsModal && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 lg:hidden">
