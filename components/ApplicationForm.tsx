@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { EmailVerification, normalizeEmail, type VerifiedEmail } from "@/components/application/email-verification";
+import { TurnstileField } from "@/components/application/turnstile-field";
 import { fileKeyFromUrl } from "@/lib/file-keys";
 import { submitApplication as submitToApi } from "@/server/actions/application";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
@@ -174,6 +175,8 @@ export default function ApplicationForm({
   const [verifiedEmail, setVerifiedEmail] = useState<VerifiedEmail | null>(null);
   const [replaceConfirmedFor, setReplaceConfirmedFor] = useState<string | null>(null);
   const router = useRouter();
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [showJobDetailsModal, setShowJobDetailsModal] = useState(false);
   const [showGoBackConfirmation, setShowGoBackConfirmation] = useState(false);
 
@@ -350,12 +353,17 @@ export default function ApplicationForm({
         photoKey: formData.step1.applicantImage ? fileKeyFromUrl(formData.step1.applicantImage) : null,
         documents: buildDocuments(),
         responses: formData.applicationFormResponses,
+        turnstileToken,
       });
       if (!result.ok) {
         if (result.code === "EMAIL_NOT_VERIFIED") {
           setVerifiedEmail(null);
           setSubmitError("Your email verification expired. Go back to the first form step and verify your email again.");
           return;
+        }
+        if (result.code === "CAPTCHA_FAILED") {
+          setTurnstileToken(null);
+          setTurnstileResetKey((key) => key + 1);
         }
         setSubmitError(describeSubmitError(result.message, result.fields));
         return;
@@ -474,6 +482,8 @@ export default function ApplicationForm({
                 </div>
               </div>
             )}
+
+            {currentStep === totalSteps && <TurnstileField onToken={setTurnstileToken} resetKey={turnstileResetKey} />}
 
             {submitError && (
               <div role="alert" className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
