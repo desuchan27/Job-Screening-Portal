@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { EmailVerification, normalizeEmail, type VerifiedEmail } from "@/components/application/email-verification";
 import { fileKeyFromUrl } from "@/lib/file-keys";
 import { submitApplication as submitToApi } from "@/server/actions/application";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
@@ -169,7 +170,7 @@ export default function ApplicationForm({
   const [pendingNextAfterPrefill, setPendingNextAfterPrefill] = useState(false);
   
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [verificationToken] = useState<string | null>(null);
+  const [verifiedEmail, setVerifiedEmail] = useState<VerifiedEmail | null>(null);
   const [showJobDetailsModal, setShowJobDetailsModal] = useState(false);
   const [showGoBackConfirmation, setShowGoBackConfirmation] = useState(false);
 
@@ -278,8 +279,12 @@ export default function ApplicationForm({
     return true;
   };
 
+  const emailValue = String(formData.applicationFormResponses.email ?? "");
+  const isEmailVerified = verifiedEmail?.email === normalizeEmail(emailValue);
+
   const canProceed = (): boolean => {
     if (currentStep === 1) return validateStep1();
+    if (currentStep === 2 && !isEmailVerified) return false;
     if (currentStep > 1 && currentStep <= dynamicGroups.length + 1) {
        return validateDynamicStep(currentStep - 2);
     }
@@ -323,13 +328,18 @@ export default function ApplicationForm({
     try {
       const result = await submitToApi({
         jobId: job.id,
-        verificationToken: verificationToken ?? "",
+        verificationToken: isEmailVerified && verifiedEmail ? verifiedEmail.token : "",
         photoKey: formData.step1.applicantImage ? fileKeyFromUrl(formData.step1.applicantImage) : null,
         documents: buildDocuments(),
         responses: formData.applicationFormResponses,
       });
       if (!result.ok) {
-        setSubmitError(result.code === "EMAIL_NOT_VERIFIED" ? "Verify your email address before submitting." : result.message);
+        if (result.code === "EMAIL_NOT_VERIFIED") {
+          setVerifiedEmail(null);
+          setSubmitError("Your email verification expired. Go back to the first form step and verify your email again.");
+          return;
+        }
+        setSubmitError(result.message);
         return;
       }
       setShowSuccessModal(true);
@@ -372,7 +382,7 @@ export default function ApplicationForm({
               <div className="flex flex-wrap items-center gap-3">
                 {stepsHeader.map((step) => {
                    const isPastAllowed = step.number === 1 || 
-                     (step.number > 1 && validateStep1() && (step.number === 2 || validateDynamicStep(step.number - 3)));
+                     (step.number > 1 && validateStep1() && (step.number === 2 || (validateDynamicStep(step.number - 3) && isEmailVerified)));
 
                    return (
                      <button
@@ -418,6 +428,11 @@ export default function ApplicationForm({
                   isPrefillLoading={isPrefillLoading}
                 />
               )}
+              {currentStep === 2 && (
+                <div className="mt-6">
+                  <EmailVerification jobId={job.id} email={emailValue} verified={verifiedEmail} onVerified={setVerifiedEmail} />
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-between gap-4">
@@ -439,6 +454,14 @@ export default function ApplicationForm({
                 <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                   <div className="h-full w-2/3 bg-linear-to-r from-blue-500 to-cyan-400 rounded-full animate-pulse" />
                 </div>
+              </div>
+            )}
+
+            {currentStep === totalSteps && isEmailVerified && verifiedEmail?.hasExistingApplication && (
+              <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                <p className="text-sm text-amber-900">
+                  You already applied for this job with this email. Submitting again replaces your previous application.
+                </p>
               </div>
             )}
 
