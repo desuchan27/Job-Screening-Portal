@@ -7,6 +7,20 @@ import { Button } from "@/components/buttons/button";
 import { FilePreviewModal } from "@/components/ui/file-preview-modal";
 import { fileKeyFromUrl } from "@/lib/file-keys";
 import { prefillApplication } from "@/server/actions/application";
+import { removeUpload } from "@/server/actions/uploads";
+
+function toUrlList(value: string | string[] | null | undefined): string[] {
+  if (!value) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+// Files the applicant removed or replaced are deleted right away instead of waiting for the daily cleanup.
+function releaseRemovedUploads(previous: string | string[] | null | undefined, next: string | string[] | null) {
+  const kept = new Set(toUrlList(next));
+  for (const url of toUrlList(previous)) {
+    if (!kept.has(url)) void removeUpload({ key: fileKeyFromUrl(url) });
+  }
+}
 import type {
   Step1Data,
   JobRequirement,
@@ -49,7 +63,10 @@ export default function Step1Documents({
       {/* Applicant Photo - Always first */}
       <ApplicantImageUpload
         value={data.applicantImage}
-        onChange={(url) => updateData({ applicantImage: url })}
+        onChange={(url) => {
+          releaseRemovedUploads(data.applicantImage, url);
+          updateData({ applicantImage: url });
+        }}
       />
 
       {/* Dynamic Requirements */}
@@ -58,14 +75,15 @@ export default function Step1Documents({
           key={requirement.id}
           requirement={requirement}
           value={data.requirements[requirement.id]}
-          onChange={(value) =>
+          onChange={(value) => {
+            releaseRemovedUploads(data.requirements[requirement.id], value);
             updateData({
               requirements: {
                 ...data.requirements,
                 [requirement.id]: value,
               },
-            })
-          }
+            });
+          }}
           onUploadComplete={(url) => {
              if (
                requirement.name.toLowerCase().includes("resume") ||
