@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { EmailVerification, normalizeEmail, type VerifiedEmail } from "@/components/application/email-verification";
 import { fileKeyFromUrl } from "@/lib/file-keys";
 import { submitApplication as submitToApi } from "@/server/actions/application";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
@@ -169,7 +171,9 @@ export default function ApplicationForm({
   const [pendingNextAfterPrefill, setPendingNextAfterPrefill] = useState(false);
   
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [verificationToken] = useState<string | null>(null);
+  const [verifiedEmail, setVerifiedEmail] = useState<VerifiedEmail | null>(null);
+  const [replaceConfirmedFor, setReplaceConfirmedFor] = useState<string | null>(null);
+  const router = useRouter();
   const [showJobDetailsModal, setShowJobDetailsModal] = useState(false);
   const [showGoBackConfirmation, setShowGoBackConfirmation] = useState(false);
 
@@ -278,8 +282,15 @@ export default function ApplicationForm({
     return true;
   };
 
+  const emailValue = String(formData.applicationFormResponses.email ?? "");
+  const isEmailVerified = verifiedEmail?.email === normalizeEmail(emailValue);
+  // A resubmission replaces the earlier application, so the applicant has to agree to that before going on.
+  const needsReplaceConfirmation =
+    isEmailVerified && verifiedEmail?.hasExistingApplication === true && replaceConfirmedFor !== verifiedEmail.email;
+
   const canProceed = (): boolean => {
     if (currentStep === 1) return validateStep1();
+    if (currentStep === 2 && (!isEmailVerified || needsReplaceConfirmation)) return false;
     if (currentStep > 1 && currentStep <= dynamicGroups.length + 1) {
        return validateDynamicStep(currentStep - 2);
     }
@@ -315,6 +326,18 @@ export default function ApplicationForm({
         .map((url) => ({ requirementId, fileKey: fileKeyFromUrl(url) })),
     );
 
+  // The API names the answers it refused (e.g. `responses.phone`); point the applicant at those fields.
+  const describeSubmitError = (message: string, fields: { path: string; message: string }[] = []) => {
+    const labels = new Map(
+      dynamicGroups.flatMap((group) => group.items ?? []).map((item) => [normalizeFieldKey(item.fieldKey || item.label || ""), item.label]),
+    );
+    const details = fields.flatMap(({ path, message: fieldMessage }) => {
+      const label = labels.get(normalizeFieldKey(path.replace(/^responses\./, "")));
+      return label ? [`${label}: ${fieldMessage}`] : [];
+    });
+    return [message, ...details].join("\n");
+  };
+
   const handleSubmit = async () => {
     if (!validateDynamicStep(currentStep - 2)) return;
 
@@ -323,13 +346,18 @@ export default function ApplicationForm({
     try {
       const result = await submitToApi({
         jobId: job.id,
-        verificationToken: verificationToken ?? "",
+        verificationToken: isEmailVerified && verifiedEmail ? verifiedEmail.token : "",
         photoKey: formData.step1.applicantImage ? fileKeyFromUrl(formData.step1.applicantImage) : null,
         documents: buildDocuments(),
         responses: formData.applicationFormResponses,
       });
       if (!result.ok) {
-        setSubmitError(result.code === "EMAIL_NOT_VERIFIED" ? "Verify your email address before submitting." : result.message);
+        if (result.code === "EMAIL_NOT_VERIFIED") {
+          setVerifiedEmail(null);
+          setSubmitError("Your email verification expired. Go back to the first form step and verify your email again.");
+          return;
+        }
+        setSubmitError(describeSubmitError(result.message, result.fields));
         return;
       }
       setShowSuccessModal(true);
@@ -372,7 +400,7 @@ export default function ApplicationForm({
               <div className="flex flex-wrap items-center gap-3">
                 {stepsHeader.map((step) => {
                    const isPastAllowed = step.number === 1 || 
-                     (step.number > 1 && validateStep1() && (step.number === 2 || validateDynamicStep(step.number - 3)));
+                     (step.number > 1 && validateStep1() && (step.number === 2 || (validateDynamicStep(step.number - 3) && isEmailVerified)));
 
                    return (
                      <button
@@ -418,6 +446,11 @@ export default function ApplicationForm({
                   isPrefillLoading={isPrefillLoading}
                 />
               )}
+              {currentStep === 2 && (
+                <div className="mt-6">
+                  <EmailVerification jobId={job.id} email={emailValue} verified={verifiedEmail} onVerified={setVerifiedEmail} />
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-between gap-4">
@@ -444,7 +477,7 @@ export default function ApplicationForm({
 
             {submitError && (
               <div role="alert" className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-                <p className="text-sm text-red-800">{submitError}</p>
+                <p className="text-sm text-red-800 whitespace-pre-line">{submitError}</p>
               </div>
             )}
 
@@ -478,6 +511,17 @@ export default function ApplicationForm({
           </div>
         </div>
       )}
+
+      <ConfirmationModal
+        isOpen={currentStep === 2 && needsReplaceConfirmation}
+        onClose={() => router.push("/")}
+        onConfirm={() => setReplaceConfirmedFor(verifiedEmail?.email ?? null)}
+        title="You already applied for this job"
+        description={`There is already an application from ${verifiedEmail?.email ?? "this email"} for ${job.title}. If you continue, this application will replace your previous one, including its answers and documents.`}
+        confirmText="Continue and replace"
+        cancelText="Keep my previous application"
+        variant="warning"
+      />
 
       <ConfirmationModal isOpen={showGoBackConfirmation} onClose={() => setShowGoBackConfirmation(false)} onConfirm={() => window.location.href = "/"} title="Leave Application?" description="You have unsaved progress. Are you sure you want to leave?" confirmText="Yes, Leave" cancelText="Stay" variant="warning" />
     </div>
