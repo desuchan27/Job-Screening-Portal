@@ -13,7 +13,10 @@ const eslintConfig = defineConfig([
       // warn and info stay allowed until HARD-03 adds a logger.
       "no-console": ["error", { allow: ["error", "warn", "info"] }],
       "@typescript-eslint/no-explicit-any": "error",
-      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
       "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
       "no-warning-comments": ["warn", { terms: ["todo", "fixme", "hack"], location: "start" }],
     },

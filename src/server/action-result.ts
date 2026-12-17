@@ -2,7 +2,8 @@ import "server-only";
 import type { z } from "zod";
 import { ApiError, type FieldError } from "@/server/api-client";
 
-export type ActionResult<T> = { ok: true; data: T } | { ok: false; code: string; message: string; fields?: FieldError[] };
+export type ActionResult<T> =
+  { ok: true; data: T } | { ok: false; code: string; message: string; fields?: FieldError[] };
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 
@@ -14,14 +15,23 @@ export async function forward<S extends z.ZodType, T>(
 ): Promise<ActionResult<T>> {
   const input = schema.safeParse(raw);
   if (!input.success) {
-    const fields = input.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message }));
-    return { ok: false, code: "VALIDATION_FAILED", message: "Some fields are missing or invalid.", fields };
+    const fields = input.error.issues.map((issue) => ({
+      path: issue.path.join("."),
+      message: issue.message,
+    }));
+    return {
+      ok: false,
+      code: "VALIDATION_FAILED",
+      message: "Some fields are missing or invalid.",
+      fields,
+    };
   }
 
   try {
     return { ok: true, data: await send(input.data) };
   } catch (error) {
-    if (error instanceof ApiError) return { ok: false, code: error.code, message: error.message, fields: error.fields };
+    if (error instanceof ApiError)
+      return { ok: false, code: error.code, message: error.message, fields: error.fields };
     console.error("[application] request to the screening API failed:", error);
     return { ok: false, code: "INTERNAL", message: GENERIC_ERROR };
   }

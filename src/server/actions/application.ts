@@ -24,7 +24,11 @@ export async function submitApplication(
 ): Promise<ActionResult<z.output<typeof submitResult>>> {
   const { turnstileToken, ...input } = raw;
   if (!(await verifyTurnstile(turnstileToken ?? undefined))) {
-    return { ok: false, code: "CAPTCHA_FAILED", message: "Please complete the security check and try again." };
+    return {
+      ok: false,
+      code: "CAPTCHA_FAILED",
+      message: "Please complete the security check and try again.",
+    };
   }
   return forward(submitInput, input, api.submit);
 }

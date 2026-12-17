@@ -20,9 +20,9 @@ export function FilePreviewModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col rounded-lg bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-gray-200 p-4">
           <h3 className="text-sm font-semibold text-gray-900">{fileName}</h3>
           <div className="flex items-center gap-2">
             <a
@@ -30,15 +30,15 @@ export function FilePreviewModal({
               target="_blank"
               rel="noopener noreferrer"
               download
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="rounded-lg p-2 transition-colors hover:bg-gray-100"
             >
-              <Download className="w-5 h-5 text-black" />
+              <Download className="h-5 w-5 text-black" />
             </a>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="rounded-lg p-2 transition-colors hover:bg-gray-100"
             >
-              <X className="w-5 h-5 text-black" />
+              <X className="h-5 w-5 text-black" />
             </button>
           </div>
         </div>
@@ -47,21 +47,21 @@ export function FilePreviewModal({
           {fileType === "pdf" ? (
             <iframe
               src={fileUrl}
-              className="w-full h-full min-h-[600px] rounded-lg bg-white"
+              className="h-full min-h-[600px] w-full rounded-lg bg-white"
               title={fileName}
             />
           ) : (
-            <div className="flex items-center justify-center h-full">
+            <div className="flex h-full items-center justify-center">
               <img
                 src={fileUrl}
                 alt={fileName}
-                className="max-w-full max-h-full object-contain rounded-lg"
+                className="max-h-full max-w-full rounded-lg object-contain"
               />
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-end p-4 border-t border-gray-200 bg-gray-50">
+        <div className="flex items-center justify-end border-t border-gray-200 bg-gray-50 p-4">
           <a
             href={fileUrl}
             target="_blank"

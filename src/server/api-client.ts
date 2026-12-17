@@ -52,8 +52,11 @@ export type ApplicantContext = { applicantIp: string | null; applicantSession: s
 // signed headers that a browser can't forge.
 async function applicantContext() {
   const headerList = await headers();
-  const applicantIp = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || headerList.get("x-real-ip") || null;
-  const applicantSession = verifyApplicantSessionToken((await cookies()).get(APPLICANT_SESSION_COOKIE)?.value);
+  const applicantIp =
+    headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || headerList.get("x-real-ip") || null;
+  const applicantSession = verifyApplicantSessionToken(
+    (await cookies()).get(APPLICANT_SESSION_COOKIE)?.value,
+  );
   return { applicantIp, applicantSession };
 }
 
@@ -67,12 +70,19 @@ async function call<S extends z.ZodType>(
   const path = `/api/public/v1${route}`;
   const body = options.body === undefined ? "" : JSON.stringify(options.body);
   const applicant =
-    options.applicant === true ? await applicantContext() : options.applicant ? options.applicant : {};
+    options.applicant === true
+      ? await applicantContext()
+      : options.applicant
+        ? options.applicant
+        : {};
 
   const res = await fetch(baseUrl + path, {
     method,
     body: body || undefined,
-    headers: { "content-type": "application/json", ...signRequest({ method, path, body, ...applicant }, secret) },
+    headers: {
+      "content-type": "application/json",
+      ...signRequest({ method, path, body, ...applicant }, secret),
+    },
     signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     cache: "no-store",
   });
@@ -86,7 +96,8 @@ async function call<S extends z.ZodType>(
 
   const envelope = z.object({ ok: z.literal(true), data: z.unknown() }).safeParse(json);
   const data = envelope.success ? schema.safeParse(envelope.data.data) : null;
-  if (!data?.success) throw new Error(`Unexpected response from ${method} ${path} (${res.status}).`);
+  if (!data?.success)
+    throw new Error(`Unexpected response from ${method} ${path} (${res.status}).`);
   return data.data as z.output<S>;
 }
 
@@ -94,9 +105,17 @@ export const api = {
   getJobs: () => call(publicJobList, "GET", "/jobs"),
   getJob: (slug: string) => call(publicJobDetail, "GET", `/jobs/${encodeURIComponent(slug)}`),
   prefill: (input: PrefillInput) =>
-    call(prefillResult, "POST", "/applications/prefill", { body: input, applicant: true, timeoutMs: AI_TIMEOUT_MS }),
+    call(prefillResult, "POST", "/applications/prefill", {
+      body: input,
+      applicant: true,
+      timeoutMs: AI_TIMEOUT_MS,
+    }),
   submit: (input: SubmitInput) =>
-    call(submitResult, "POST", "/applications", { body: input, applicant: true, timeoutMs: AI_TIMEOUT_MS }),
+    call(submitResult, "POST", "/applications", {
+      body: input,
+      applicant: true,
+      timeoutMs: AI_TIMEOUT_MS,
+    }),
   requestEmailVerification: (input: EmailVerificationInput) =>
     call(emailVerificationResult, "POST", "/email-verifications", { body: input, applicant: true }),
   // UploadThing runs these outside the page request, so the caller passes the applicant context.
@@ -107,5 +126,8 @@ export const api = {
   removeUpload: (key: string) =>
     call(removeUploadResult, "DELETE", `/uploads/${encodeURIComponent(key)}`, { applicant: true }),
   confirmEmailVerification: (input: EmailVerificationConfirmInput) =>
-    call(emailVerificationConfirmResult, "POST", "/email-verifications/confirm", { body: input, applicant: true }),
+    call(emailVerificationConfirmResult, "POST", "/email-verifications/confirm", {
+      body: input,
+      applicant: true,
+    }),
 };

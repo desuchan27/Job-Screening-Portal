@@ -1,6 +1,7 @@
 export type FormResponseValue = string | number | boolean | string[] | null;
 
-export type ApplicationStatus = "PENDING" | "QUALIFIED" | "UNQUALIFIED" | "WAITLISTED" | "INTERVIEW";
+export type ApplicationStatus =
+  "PENDING" | "QUALIFIED" | "UNQUALIFIED" | "WAITLISTED" | "INTERVIEW";
 
 // Application Form Types - Dynamic structure
 export interface Step1Data {

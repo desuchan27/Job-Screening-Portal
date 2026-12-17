@@ -7,14 +7,19 @@ export function toUrlList(value: string | string[] | null | undefined): string[]
 }
 
 // Files the applicant removed or replaced are deleted right away instead of waiting for the daily cleanup.
-export function releaseRemovedUploads(previous: string | string[] | null | undefined, next: string | string[] | null) {
+export function releaseRemovedUploads(
+  previous: string | string[] | null | undefined,
+  next: string | string[] | null,
+) {
   const kept = new Set(toUrlList(next));
   for (const url of toUrlList(previous)) {
     if (!kept.has(url)) void removeUpload({ key: fileKeyFromUrl(url) });
   }
 }
 
-
-export function alertUploadError(error: Pick<Error, "message"> & { code: string }, fallback: string) {
+export function alertUploadError(
+  error: Pick<Error, "message"> & { code: string },
+  fallback: string,
+) {
   alert(error.code === "FORBIDDEN" ? error.message : fallback);
 }

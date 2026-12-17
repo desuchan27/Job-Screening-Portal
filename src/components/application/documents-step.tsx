@@ -1,7 +1,7 @@
 "use client";
 
 import { ApplicantImageUpload } from "@/components/application/photo-upload";
-import { type PrefillResult,analyzeDocuments } from "@/components/application/prefill";
+import { type PrefillResult, analyzeDocuments } from "@/components/application/prefill";
 import { DynamicFileUpload } from "@/components/application/requirement-upload";
 import { releaseRemovedUploads } from "@/components/application/upload-helpers";
 import type { Step1Data } from "@/types/application";
@@ -28,12 +28,12 @@ export function DocumentsStep({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-[1rem] xl:text-[1.5rem] font-bold text-gray-900 mb-2 xl:mb-4">
+        <h2 className="mb-2 text-[1rem] font-bold text-gray-900 xl:mb-4 xl:text-[1.5rem]">
           Upload Required Documents
         </h2>
         <p className="text-[0.875rem] text-slate-600">
-          Please upload all required documents. Files marked with <span className="text-red-500">*</span> are
-          mandatory.
+          Please upload all required documents. Files marked with{" "}
+          <span className="text-red-500">*</span> are mandatory.
         </p>
       </div>
 
@@ -60,17 +60,16 @@ export function DocumentsStep({
             });
           }}
           onUploadComplete={(url) => {
-             if (
-               requirement.name.toLowerCase().includes("resume") ||
-               requirement.name.toLowerCase().includes("cv") ||
-               requirement.name.toLowerCase().includes("curriculum vitae")
-             ) {
-                onPrefillLoadingEvent?.("start");
-                void analyzeDocuments([url], jobId, onExtractedData, requirement.id)
-                  .finally(() => {
-                    onPrefillLoadingEvent?.("end");
-                  });
-             }
+            if (
+              requirement.name.toLowerCase().includes("resume") ||
+              requirement.name.toLowerCase().includes("cv") ||
+              requirement.name.toLowerCase().includes("curriculum vitae")
+            ) {
+              onPrefillLoadingEvent?.("start");
+              void analyzeDocuments([url], jobId, onExtractedData, requirement.id).finally(() => {
+                onPrefillLoadingEvent?.("end");
+              });
+            }
           }}
         />
       ))}

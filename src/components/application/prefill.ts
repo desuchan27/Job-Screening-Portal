@@ -10,7 +10,9 @@ export async function analyzeDocuments(
   requirementId: string,
 ) {
   try {
-    const documents = fileUrls.filter(Boolean).map((url) => ({ requirementId, fileKey: fileKeyFromUrl(url) }));
+    const documents = fileUrls
+      .filter(Boolean)
+      .map((url) => ({ requirementId, fileKey: fileKeyFromUrl(url) }));
     if (documents.length === 0) return;
 
     const result = await prefillApplication({ jobId, documents, mode: "all-groups" });
