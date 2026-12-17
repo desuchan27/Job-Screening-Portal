@@ -2,7 +2,12 @@
 
 import type { z } from "zod";
 import { ApiError, api, type FieldError } from "@/server/api-client";
-import { prefillInput, submitInput } from "@/server/api-contract";
+import {
+  emailVerificationConfirmInput,
+  emailVerificationInput,
+  prefillInput,
+  submitInput,
+} from "@/server/api-contract";
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; code: string; message: string; fields?: FieldError[] };
 
@@ -35,4 +40,12 @@ export async function prefillApplication(raw: z.input<typeof prefillInput>) {
 
 export async function submitApplication(raw: z.input<typeof submitInput>) {
   return forward(submitInput, raw, api.submit);
+}
+
+export async function requestEmailCode(raw: z.input<typeof emailVerificationInput>) {
+  return forward(emailVerificationInput, raw, api.requestEmailVerification);
+}
+
+export async function confirmEmailCode(raw: z.input<typeof emailVerificationConfirmInput>) {
+  return forward(emailVerificationConfirmInput, raw, api.confirmEmailVerification);
 }
