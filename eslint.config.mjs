@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import prettier from "eslint-config-prettier";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -22,6 +23,8 @@ const eslintConfig = defineConfig([
     files: ["scripts/**"],
     rules: { "no-console": "off" },
   },
+  // Last, so formatting rules that would fight Prettier are switched off.
+  prettier,
 ]);
 
 export default eslintConfig;
