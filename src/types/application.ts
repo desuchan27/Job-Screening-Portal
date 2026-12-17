@@ -1,3 +1,5 @@
+export type FormResponseValue = string | number | boolean | string[] | null;
+
 export type ApplicationStatus = "PENDING" | "QUALIFIED" | "UNQUALIFIED" | "WAITLISTED" | "INTERVIEW";
 
 // Application Form Types - Dynamic structure
@@ -37,7 +39,7 @@ export interface ApplicationFormData {
   step1: Step1Data;
   step2: Step2Data;
   step3: Step3Data;
-  applicationFormResponses: Record<string, any>;
+  applicationFormResponses: Record<string, FormResponseValue>;
 }
 
 export type ApplicationFormAutoFillSource =

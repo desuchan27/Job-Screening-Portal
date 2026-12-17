@@ -1,18 +1,17 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import type { ApplicationFormGroup, ApplicationFormItem } from "@/types/application";
+import type { ApplicationFormGroup, ApplicationFormItem, FormResponseValue } from "@/types/application";
 import { Sparkles } from "lucide-react";
 import { useState, useEffect } from "react";
 
 interface FormGroupStepProps {
   group: ApplicationFormGroup;
-  responses: Record<string, any>;
-  updateResponses: (updates: Record<string, any>) => void;
+  responses: Record<string, FormResponseValue>;
+  updateResponses: (updates: Record<string, FormResponseValue>) => void;
   isPrefillLoading?: boolean;
   extractedData?: {
-     data?: any;
-     dynamicFormValues?: Record<string, any>;
+     dynamicFormValues?: Record<string, FormResponseValue>;
   } | null;
 }
 
@@ -29,9 +28,7 @@ export function FormGroupStep({
 
   useEffect(() => {
     if (extractedData?.dynamicFormValues && !hasPrefilled) {
-      const formUpdates: Record<string, any> = {};
-      
-      // Auto-fill fields if they are empty
+      const formUpdates: Record<string, FormResponseValue> = {};
       Object.entries(extractedData.dynamicFormValues).forEach(([key, value]) => {
         if (!responses[key] && value) {
           formUpdates[key] = value;
@@ -47,7 +44,7 @@ export function FormGroupStep({
     }
   }, [extractedData, responses, updateResponses, hasPrefilled]);
 
-  const handleInputChange = (fieldKey: string, value: any) => {
+  const handleInputChange = (fieldKey: string, value: FormResponseValue) => {
     updateResponses({ [fieldKey]: value });
   };
 
@@ -62,7 +59,6 @@ export function FormGroupStep({
     handleInputChange(fieldKey, currentValues);
   };
 
-  // Helper to strictly match the API's normalizeFieldKey logic for correct mapping
   const getFieldKey = (item: ApplicationFormItem) => {
     const rawValue = item.fieldKey || item.label || "";
     return rawValue
@@ -97,7 +93,7 @@ export function FormGroupStep({
           <div className="mt-3 flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
             <Sparkles className="w-4 h-4 text-blue-600" />
             <p className="text-sm text-blue-800">
-              We've pre-filled some fields from your uploaded documents. Please review and edit as needed.
+              We&apos;ve pre-filled some fields from your uploaded documents. Please review and edit as needed.
             </p>
           </div>
         )}
@@ -114,10 +110,10 @@ export function FormGroupStep({
                 <Input
                   label={item.label || "Text Field"}
                   isMandatory={item.isMandatory}
-                  type={item.type === "textarea" || item.type === "tel" ? "text" : (item.type as any)}
+                  type={item.type === "textarea" || item.type === "tel" ? "text" : (item.type as "email" | "text")}
                   variant={item.type === "textarea" ? "textarea" : "default"}
                   rows={item.type === "textarea" ? 4 : undefined}
-                  value={value}
+                  value={String(value)}
                   onChange={(e) => handleInputChange(fieldKey, e.target.value)}
                   placeholder={item.description || `Enter ${item.label}`}
                 />

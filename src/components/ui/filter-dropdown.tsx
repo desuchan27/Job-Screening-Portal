@@ -27,7 +27,6 @@ export function FilterDropdown({
 
   const selectedOption = options.find((opt) => opt.value === value);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -42,7 +41,6 @@ export function FilterDropdown({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Get color class based on status
   const getColorClass = (optionValue: string) => {
     switch (optionValue) {
       case "DRAFT":
