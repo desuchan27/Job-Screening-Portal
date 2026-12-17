@@ -1,7 +1,6 @@
 "use client";
 
-
-import { useEffect, useState, useMemo, useRef, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { Search, Filter, ChevronDown, ChevronUp } from "lucide-react";
 import JobCard from "@/components/JobCard";
 import { Input } from "@/components/forms/input";
@@ -15,16 +14,14 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [showHeader, setShowHeader] = useState(true);
 
-  // Handle scroll to hide/show header with hysteresis to prevent jitter
+  // Two thresholds, so the header doesn't flicker while scrolling around a single point.
   const handleScroll = useCallback(() => {
     const currentScrollY = window.scrollY;
-    // Use different thresholds to prevent rapid toggling
     if (currentScrollY < 30) {
       setShowHeader(true);
     } else if (currentScrollY > 80) {
       setShowHeader(false);
     }
-    // Between 30-80px: keep current state (no change)
   }, []);
 
   useEffect(() => {
@@ -32,42 +29,15 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [handleScroll]);
 
-  // Search and filter logic
   const filteredJobs = useMemo(() => {
+    // The API decides when a job closes (end of the deadline day in Manila); the board only reads it.
+    const isClosed = (job: JobPosting) => job.status === "CLOSED";
     let filtered = jobs;
 
-    // Exclude DRAFT jobs and determine if job is closed
-    const now = new Date();
-    filtered = filtered.filter(job => {
-      // Filter out DRAFT jobs completely
-      if (job.status === 'DRAFT') return false;
-      return true;
-    });
-
-    // Add effective status to each job (considering deadline)
-    const jobsWithStatus = filtered.map(job => {
-      const deadlineDate = job.deadline ? new Date(job.deadline) : null;
-      const isPastDeadline = deadlineDate ? deadlineDate < now : false;
-      const isClosed = job.status === 'CLOSED' || (job.status === 'ACTIVE' && isPastDeadline);
-      return { ...job, isClosed } as JobPosting & { isClosed: boolean };
-    });
-
-    filtered = jobsWithStatus as typeof filtered;
-
-    // Filter by job status (open/closed/all)
-    if (jobStatusFilter !== 'all') {
-      filtered = filtered.filter(job => {
-        const jobWithStatus = job as JobPosting & { isClosed?: boolean };
-        if (jobStatusFilter === 'open') {
-          return !jobWithStatus.isClosed;
-        } else if (jobStatusFilter === 'closed') {
-          return jobWithStatus.isClosed;
-        }
-        return true;
-      });
+    if (jobStatusFilter !== "all") {
+      filtered = filtered.filter((job) => isClosed(job) === (jobStatusFilter === "closed"));
     }
 
-    // Filter by search query (job title and description)
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(job =>
@@ -79,7 +49,6 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
       );
     }
 
-    // Filter by experience level (semantic search in qualifications)
     if (experienceFilter.trim()) {
       const expQuery = experienceFilter.toLowerCase();
       filtered = filtered.filter(job => {
@@ -101,18 +70,12 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
       });
     }
 
-    // Sort: open jobs first, closed jobs last
     filtered = [...filtered];
     filtered.sort((a, b) => {
-      const jobA = a as JobPosting & { isClosed?: boolean };
-      const jobB = b as JobPosting & { isClosed?: boolean };
-      
-      // First, separate by open/closed status
-      if (jobA.isClosed !== jobB.isClosed) {
-        return jobA.isClosed ? 1 : -1; // Open jobs first
+      if (isClosed(a) !== isClosed(b)) {
+        return isClosed(a) ? 1 : -1;
       }
 
-      // Within the same status group, apply the selected sort
       if (sortBy === 'name') {
         return a.title.localeCompare(b.title);
       } else if (sortBy === 'soonest') {
@@ -121,21 +84,16 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
         if (!b.deadline) return -1;
         return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
       } else {
-        // For 'latest' sort:
-        // - For open jobs: prioritize by sooner deadline, then by latest post
-        // - For closed jobs: sort by sooner deadline
-        if (!jobA.isClosed && !jobB.isClosed) {
-          // Both open: sooner deadline first, then latest post
+        // "Latest published" still lists open jobs closing soonest first; ties go to the newest post.
+        if (!isClosed(a)) {
           if (a.deadline && b.deadline) {
             const deadlineDiff = new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
             if (deadlineDiff !== 0) return deadlineDiff;
           }
           if (a.deadline && !b.deadline) return -1;
           if (!a.deadline && b.deadline) return 1;
-          // If same or no deadline, sort by latest post
           return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         } else {
-          // Both closed: sort by sooner deadline
           if (!a.deadline && !b.deadline) return 0;
           if (!a.deadline) return 1;
           if (!b.deadline) return -1;
@@ -149,7 +107,6 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
 
   return (
     <div className="min-h-screen bg-linear-to-b">
-      {/* Header */}
       <header className="bg-white/60 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className={`mb-6 transition-all duration-500 ease-out ${showHeader ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'} overflow-hidden`}>
@@ -159,7 +116,6 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
             <p className="md:mt-2 text-sm text-gray-600">Join our team in providing compassionate healthcare to the community of Butuan and beyond.</p>
           </div>
           
-          {/* Search & Filter Section */}
           <div className="flex flex-col xl:flex-row items-end gap-4">
             <div className="flex flex-row gap-[0.5rem] w-full">
               <div className="flex-1 flex flex-col gap-2">
@@ -195,7 +151,6 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
                 />
               </div>
             </div>
-            {/* Filters: always visible on desktop, toggled on mobile */}
             <div className={`flex flex-row gap-[0.5rem] w-full overflow-x-auto ${showMobileFilters ? 'flex' : 'hidden'} xl:flex`}>
               <div className="md:w-48 flex flex-col items-start gap-1">
                 <label htmlFor="job-status" className="text-xs text-gray-700 whitespace-nowrap">Status:</label>
@@ -224,7 +179,6 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
                 </select>
               </div>
             </div>
-            {/* Mobile: More filters button */}
             <div className="block xl:hidden w-full">
               <button
                 type="button"
@@ -239,7 +193,6 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {jobs.length === 0 && (
           <div className="flex items-center justify-center min-h-[400px]">
@@ -329,7 +282,6 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
         )}
       </main>
 
-      {/* Footer */}
       <footer className="mt-20 bg-white/80 backdrop-blur-sm border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <p className="text-center text-gray-600">

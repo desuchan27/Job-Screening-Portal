@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { JobBoard } from "@/components/jobs/job-board";
 import type { JobPosting } from "@/lib/types";
 import { api } from "@/server/api-client";
@@ -19,6 +20,9 @@ function toJobPosting(job: PublicJobSummary): JobPosting {
 }
 
 export default async function HomePage() {
+  // Rendered per request: without this, the build's prerender attempt lands in the catch below and
+  // logs a false outage.
+  await connection();
   let jobs: JobPosting[];
   try {
     jobs = (await api.getJobs()).map(toJobPosting);

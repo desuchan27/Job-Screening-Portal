@@ -320,20 +320,24 @@ export default function ApplicationForm({
 
     setIsSubmitting(true);
     setSubmitError(null);
-    const result = await submitToApi({
-      jobId: job.id,
-      verificationToken: verificationToken ?? "",
-      photoKey: formData.step1.applicantImage ? fileKeyFromUrl(formData.step1.applicantImage) : null,
-      documents: buildDocuments(),
-      responses: formData.applicationFormResponses,
-    });
-    setIsSubmitting(false);
-
-    if (!result.ok) {
-      setSubmitError(result.code === "EMAIL_NOT_VERIFIED" ? "Verify your email address before submitting." : result.message);
-      return;
+    try {
+      const result = await submitToApi({
+        jobId: job.id,
+        verificationToken: verificationToken ?? "",
+        photoKey: formData.step1.applicantImage ? fileKeyFromUrl(formData.step1.applicantImage) : null,
+        documents: buildDocuments(),
+        responses: formData.applicationFormResponses,
+      });
+      if (!result.ok) {
+        setSubmitError(result.code === "EMAIL_NOT_VERIFIED" ? "Verify your email address before submitting." : result.message);
+        return;
+      }
+      setShowSuccessModal(true);
+    } catch {
+      setSubmitError("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-    setShowSuccessModal(true);
   };
 
   const handleSuccessClose = () => {
