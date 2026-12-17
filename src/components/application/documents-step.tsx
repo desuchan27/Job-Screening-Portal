@@ -1,7 +1,7 @@
 "use client";
 
 import { ApplicantImageUpload } from "@/components/application/photo-upload";
-import { PrefillResult,analyzeDocuments } from "@/components/application/prefill";
+import { type PrefillResult,analyzeDocuments } from "@/components/application/prefill";
 import { DynamicFileUpload } from "@/components/application/requirement-upload";
 import { releaseRemovedUploads } from "@/components/application/upload-helpers";
 import type { Step1Data } from "@/types/application";
