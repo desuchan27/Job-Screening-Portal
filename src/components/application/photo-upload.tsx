@@ -49,7 +49,6 @@ export function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadPr
       {value ? (
         // Success State - Only show uploaded photo with actions
         <div className="flex items-center gap-4 p-4 bg-white rounded-lg border border-slate-200 hover:border-black transition-all relative">
-          {/* Loading Overlay for Reupload */}
           {isUploading && (
             <div className="absolute inset-0 bg-white bg-opacity-95 rounded-lg flex items-center justify-center z-10">
               <div className="text-center">

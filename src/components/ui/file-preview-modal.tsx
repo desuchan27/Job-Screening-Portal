@@ -22,7 +22,6 @@ export function FilePreviewModal({
   return (
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
-        {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200">
           <h3 className="text-sm font-semibold text-gray-900">{fileName}</h3>
           <div className="flex items-center gap-2">
@@ -44,7 +43,6 @@ export function FilePreviewModal({
           </div>
         </div>
 
-        {/* Content */}
         <div className="flex-1 overflow-auto bg-gray-100 p-4">
           {fileType === "pdf" ? (
             <iframe
@@ -63,7 +61,6 @@ export function FilePreviewModal({
           )}
         </div>
 
-        {/* Footer */}
         <div className="flex items-center justify-end p-4 border-t border-gray-200 bg-gray-50">
           <a
             href={fileUrl}

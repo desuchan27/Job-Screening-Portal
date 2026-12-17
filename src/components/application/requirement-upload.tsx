@@ -25,7 +25,6 @@ export function DynamicFileUpload({
   const [showPreview, setShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string>("");
 
-  // Determine endpoint based on file type
   const fieldFileType = requirement.fileType || requirement.file_type;
   let allowedTypes: string[] = [];
   const rawFileTypes = requirement.fileTypes || requirement.file_types;
@@ -39,7 +38,6 @@ export function DynamicFileUpload({
     allowedTypes = rawFileTypes;
   }
 
-  // Fallback to legacy fileType if file_types array is missing
   if (allowedTypes.length === 0 && fieldFileType) {
     allowedTypes = [fieldFileType];
   }
@@ -49,7 +47,6 @@ export function DynamicFileUpload({
 
   const isMultiple = requirement.acceptsMultiple ?? requirement.accepts_multiple;
 
-  // Generate label and accept props
   let typeLabel = "PDF";
   let acceptStr = ".pdf";
   if (supportsPdf && supportsImage) {
@@ -75,7 +72,6 @@ export function DynamicFileUpload({
       if (!result) return;
 
       if (isMultiple) {
-        // Add to existing array
         const currentUrls = Array.isArray(value) ? value : [];
         const newUrls = result.map((r) => r.ufsUrl);
         onChange([...currentUrls, ...newUrls]);
@@ -84,7 +80,6 @@ export function DynamicFileUpload({
            onUploadComplete(result[result.length - 1].ufsUrl);
         }
       } else {
-        // Single file
         onChange(result[0].ufsUrl);
         if (onUploadComplete) {
            onUploadComplete(result[0].ufsUrl);
@@ -126,9 +121,7 @@ export function DynamicFileUpload({
         )}
       </label>
 
-      {/* Display uploaded files */}
       {isMultiple ? (
-        // Multiple files display
         <div className="space-y-3">
           {/* Add Files Button - Always on top */}
           <label className="flex items-center justify-center gap-2 p-4 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400 hover:bg-slate-50 transition-colors">
@@ -160,11 +153,9 @@ export function DynamicFileUpload({
             )}
           </label>
 
-          {/* List of uploaded files */}
           {Array.isArray(value) && value.length > 0 && (
             <div className="space-y-2">
               {value.map((url, index) => {
-                // Extract filename from URL
                 const filename = url.split("/").pop() || `File ${index + 1}`;
 
                 return (
@@ -172,7 +163,6 @@ export function DynamicFileUpload({
                     key={index}
                     className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors relative"
                   >
-                    {/* Loading Overlay for Replace */}
                     {uploadingIndex === index && (
                       <div className="absolute inset-0 bg-white bg-opacity-95 rounded-lg flex items-center justify-center z-10">
                         <div className="text-center">
@@ -255,12 +245,10 @@ export function DynamicFileUpload({
           )}
         </div>
       ) : (
-        // Single file display
         <>
           {typeof value === "string" && value ? (
             // Success State
             <div className="flex items-start gap-3 p-4 md:p-6 bg-white border border-slate-200 hover:border-black transition-all rounded-lg relative">
-              {/* Loading Overlay for Reupload */}
               {isUploading && (
                 <div className="absolute inset-0 bg-white bg-opacity-95 rounded-lg flex items-center justify-center z-10">
                   <div className="text-center">
@@ -330,7 +318,6 @@ export function DynamicFileUpload({
         </>
       )}
 
-      {/* Preview Modal */}
       {showPreview && previewUrl && (
         <FilePreviewModal
           isOpen={showPreview}

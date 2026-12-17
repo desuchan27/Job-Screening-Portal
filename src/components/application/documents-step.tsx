@@ -37,7 +37,6 @@ export function DocumentsStep({
         </p>
       </div>
 
-      {/* Applicant Photo - Always first */}
       <ApplicantImageUpload
         value={data.applicantImage}
         onChange={(url) => {
@@ -46,7 +45,6 @@ export function DocumentsStep({
         }}
       />
 
-      {/* Dynamic Requirements */}
       {requirements.map((requirement) => (
         <DynamicFileUpload
           key={requirement.id}
