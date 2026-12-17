@@ -9,7 +9,7 @@ import { PRIVACY_NOTICE_VERSION } from "@/lib/privacy";
 import { submitApplication as submitToApi } from "@/server/actions/application";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback,useEffect,useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { DocumentsStep } from "@/components/application/documents-step";
 import { FormGroupStep } from "@/components/application/form-group-step";
@@ -59,19 +59,34 @@ export function ApplicationForm({
   const isPrefillLoading = activePrefillRequests > 0;
   const isWaitingForPrefillBeforeNext = pendingNextAfterPrefill && currentStep === 1;
 
-  const handlePrefillLoadingEvent = (event: "start" | "end") => {
-    setActivePrefillRequests((prev) =>
-      event === "start" ? prev + 1 : Math.max(0, prev - 1),
-    );
-  };
+  // Refs, because the upload component calls these handlers from the render in which the upload started.
+  const activePrefillRef = useRef(0);
+  const pendingNextRef = useRef(false);
 
-  useEffect(() => {
-    if (isWaitingForPrefillBeforeNext && !isPrefillLoading) {
+  const handlePrefillLoadingEvent = (event: "start" | "end") => {
+    activePrefillRef.current =
+      event === "start" ? activePrefillRef.current + 1 : Math.max(0, activePrefillRef.current - 1);
+    setActivePrefillRequests(activePrefillRef.current);
+    // Next was pressed while prefill was running: move on once the last request is done.
+    if (activePrefillRef.current === 0 && pendingNextRef.current) {
+      pendingNextRef.current = false;
       setPendingNextAfterPrefill(false);
       setCurrentStep(2);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-  }, [isWaitingForPrefillBeforeNext, isPrefillLoading]);
+  };
+
+  // Prefilled values only fill answers the applicant hasn't given yet.
+  const handleExtractedData = (result: ExtractedApplicationData) => {
+    setExtractedData(result);
+    setFormData((prev) => {
+      const filled = { ...prev.applicationFormResponses };
+      for (const [key, value] of Object.entries(result.dynamicFormValues ?? {})) {
+        if (!filled[key] && value) filled[key] = value;
+      }
+      return { ...prev, applicationFormResponses: filled };
+    });
+  };
 
   const dynamicGroups = mergeBasicInfoIntoFirstGroup(job.applicationFormSchema || []);
 
@@ -183,6 +198,7 @@ export function ApplicationForm({
 
     // If extraction is still running from step 1, wait there and move only when prefill is done.
     if (currentStep === 1 && isPrefillLoading) {
+      pendingNextRef.current = true;
       setPendingNextAfterPrefill(true);
       return;
     }
@@ -318,7 +334,7 @@ export function ApplicationForm({
                   updateData={updateStep1}
                   requirements={requirements}
                   jobId={job.id}
-                  onExtractedData={setExtractedData}
+                  onExtractedData={handleExtractedData}
                   onPrefillLoadingEvent={handlePrefillLoadingEvent}
                 />
               )}
