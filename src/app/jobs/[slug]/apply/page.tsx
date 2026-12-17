@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ApplicationForm from "@/components/ApplicationForm";
-import type { JobPosting, JobRequirement } from "@/lib/types";
+import { ApplicationForm } from "@/components/application/application-form";
+import type { JobPosting, JobRequirement } from "@/types/job";
 import { ApiError, api } from "@/server/api-client";
 import type { PublicJobDetail } from "@/server/api-contract";
 

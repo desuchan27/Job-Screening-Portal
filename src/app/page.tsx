@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { JobBoard } from "@/components/jobs/job-board";
-import type { JobPosting } from "@/lib/types";
+import type { JobPosting } from "@/types/job";
 import { api } from "@/server/api-client";
 import type { PublicJobSummary } from "@/server/api-contract";
 

@@ -1,11 +1,11 @@
 "use client";
 
-import { Input } from "@/components/forms/input";
-import type { ApplicationFormGroup, ApplicationFormItem } from "@/lib/types";
+import { Input } from "@/components/ui/input";
+import type { ApplicationFormGroup, ApplicationFormItem } from "@/types/application";
 import { Sparkles } from "lucide-react";
 import { useState, useEffect } from "react";
 
-interface DynamicStepProps {
+interface FormGroupStepProps {
   group: ApplicationFormGroup;
   responses: Record<string, any>;
   updateResponses: (updates: Record<string, any>) => void;
@@ -16,13 +16,13 @@ interface DynamicStepProps {
   } | null;
 }
 
-export default function DynamicStep({
+export function FormGroupStep({
   group,
   responses,
   updateResponses,
   isPrefillLoading = false,
   extractedData,
-}: DynamicStepProps) {
+}: FormGroupStepProps) {
   const [hasPrefilled, setHasPrefilled] = useState(false);
 
   const enabledItems = (group.items || []).filter((item) => item.isEnabled !== false);
