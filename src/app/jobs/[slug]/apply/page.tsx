@@ -38,7 +38,10 @@ function toJobPosting(job: PublicJobDetail): JobPosting {
 }
 
 // The form reads both spellings in places; the snake_case ones drive the "Next" button's mandatory check.
-function toRequirement(requirement: PublicJobDetail["documentRequirements"][number], order: number): JobRequirement {
+function toRequirement(
+  requirement: PublicJobDetail["documentRequirements"][number],
+  order: number,
+): JobRequirement {
   return {
     id: requirement.id,
     name: requirement.name,
@@ -57,11 +60,16 @@ export default async function ApplyPage({ params }: PageProps) {
 
   if (job.isClosed) {
     return (
-      <div className="min-h-screen bg-linear-to-br flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Application Closed</h1>
-          <p className="text-gray-600 mb-6">The application deadline for this position has passed.</p>
-          <Link href="/" className="inline-block px-6 py-3 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">
+      <div className="flex min-h-screen items-center justify-center bg-linear-to-br p-4">
+        <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-lg">
+          <h1 className="mb-4 text-2xl font-bold text-gray-900">Application Closed</h1>
+          <p className="mb-6 text-gray-600">
+            The application deadline for this position has passed.
+          </p>
+          <Link
+            href="/"
+            className="inline-block rounded-lg px-6 py-3 text-blue-600 transition-colors hover:bg-blue-50"
+          >
             View Other Positions
           </Link>
         </div>

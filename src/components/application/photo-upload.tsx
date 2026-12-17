@@ -3,7 +3,7 @@
 import { alertUploadError } from "@/components/application/upload-helpers";
 import { FilePreviewModal } from "@/components/ui/file-preview-modal";
 import { useUploadThing } from "@/lib/uploadthing";
-import { CheckCircle2,Eye,Upload } from "lucide-react";
+import { CheckCircle2, Eye, Upload } from "lucide-react";
 import { useState } from "react";
 
 export interface ApplicantImageUploadProps {
@@ -37,42 +37,32 @@ export function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadPr
   };
 
   return (
-    <div className="flex flex-col gap-2 p-6 bg-slate-50 border border-slate-200 hover:border-black transition-all rounded-xl">
+    <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-6 transition-all hover:border-black">
       <label className="text-left text-sm font-semibold text-gray-900">
         Applicant Photo (1x1 or 2x2)
-        <span className="text-red-500 ml-1">*</span>
+        <span className="ml-1 text-red-500">*</span>
       </label>
-      <p className="text-xs text-gray-700 mb-2">
-        Please upload a recent 1x1 photo
-      </p>
+      <p className="mb-2 text-xs text-gray-700">Please upload a recent 1x1 photo</p>
 
       {value ? (
         // Success State - Only show uploaded photo with actions
-        <div className="flex items-center gap-4 p-4 bg-white rounded-lg border border-slate-200 hover:border-black transition-all relative">
+        <div className="relative flex items-center gap-4 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-black">
           {isUploading && (
-            <div className="absolute inset-0 bg-white bg-opacity-95 rounded-lg flex items-center justify-center z-10">
+            <div className="bg-opacity-95 absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white">
               <div className="text-center">
-                <div className="w-10 h-10 border-4 border-slate-600 border-t-transparent rounded-full animate-spin mb-3 mx-auto" />
-                <p className="text-sm font-medium text-gray-700">
-                  Uploading new photo...
-                </p>
-                <p className="text-xs text-slate-500 mt-1">Please wait</p>
+                <div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-slate-600 border-t-transparent" />
+                <p className="text-sm font-medium text-gray-700">Uploading new photo...</p>
+                <p className="mt-1 text-xs text-slate-500">Please wait</p>
               </div>
             </div>
           )}
-          <div className="relative w-24 h-24 rounded-lg overflow-hidden">
-            <img
-              src={value}
-              alt="Applicant"
-              className="w-full h-full object-cover"
-            />
+          <div className="relative h-24 w-24 overflow-hidden rounded-lg">
+            <img src={value} alt="Applicant" className="h-full w-full object-cover" />
           </div>
           <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2">
-              <CheckCircle2 className="w-5 h-5 text-green-600" />
-              <p className="text-sm font-semibold text-green-900">
-                Photo uploaded successfully
-              </p>
+            <div className="mb-2 flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-green-600" />
+              <p className="text-sm font-semibold text-green-900">Photo uploaded successfully</p>
             </div>
             <div className="flex gap-2">
               <label className="cursor-pointer">
@@ -83,17 +73,17 @@ export function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadPr
                   className="hidden"
                   disabled={isUploading}
                 />
-                <span className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-black rounded-md hover:bg-black/75 transition-colors">
-                  <Upload className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1 rounded-md bg-black px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-black/75">
+                  <Upload className="h-3 w-3" />
                   Change Photo
                 </span>
               </label>
               <button
                 onClick={() => setShowPreview(true)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+                className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200"
                 type="button"
               >
-                <Eye className="w-3 h-3" />
+                <Eye className="h-3 w-3" />
                 Preview
               </button>
             </div>
@@ -101,7 +91,7 @@ export function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadPr
         </div>
       ) : (
         // Upload State
-        <label className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400 hover:bg-slate-50 transition-colors bg-white">
+        <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white p-8 transition-colors hover:border-gray-400 hover:bg-slate-50">
           <input
             type="file"
             accept="image/*"
@@ -111,21 +101,17 @@ export function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadPr
           />
           {isUploading ? (
             <>
-              <div className="w-10 h-10 border-4 border-slate-600 border-t-transparent rounded-full animate-spin mb-3" />
-              <p className="text-sm font-medium text-gray-700">
-                Uploading your photo...
-              </p>
-              <p className="text-xs text-slate-500 mt-1">Please wait</p>
+              <div className="mb-3 h-10 w-10 animate-spin rounded-full border-4 border-slate-600 border-t-transparent" />
+              <p className="text-sm font-medium text-gray-700">Uploading your photo...</p>
+              <p className="mt-1 text-xs text-slate-500">Please wait</p>
             </>
           ) : (
             <>
-              <Upload className="w-10 h-10 text-gray-400 mb-3" />
+              <Upload className="mb-3 h-10 w-10 text-gray-400" />
               <p className="text-center text-sm font-semibold text-gray-900">
                 Click to upload your photo
               </p>
-              <p className="text-center text-xs text-slate-500 mt-1">
-                Image files (Max 2MB)
-              </p>
+              <p className="mt-1 text-center text-xs text-slate-500">Image files (Max 2MB)</p>
             </>
           )}
         </label>

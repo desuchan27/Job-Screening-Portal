@@ -29,9 +29,9 @@ export default async function HomePage() {
   } catch (error) {
     console.error("[jobs] could not load job postings:", error);
     return (
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 flex justify-center">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md">
-          <h1 className="text-red-800 font-semibold mb-2">Job postings are unavailable</h1>
+      <main className="mx-auto flex max-w-7xl justify-center px-4 py-24 sm:px-6 lg:px-8">
+        <div className="max-w-md rounded-lg border border-red-200 bg-red-50 p-6">
+          <h1 className="mb-2 font-semibold text-red-800">Job postings are unavailable</h1>
           <p className="text-red-600">Please try again in a few minutes.</p>
         </div>
       </main>

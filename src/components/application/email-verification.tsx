@@ -43,8 +43,8 @@ export function EmailVerification({ jobId, email, verified, onVerified }: EmailV
 
   if (isVerified) {
     return (
-      <div className="flex items-center gap-2 p-4 bg-green-50 border border-green-200 rounded-lg">
-        <CheckCircle2 className="w-5 h-5 text-green-600" />
+      <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-4">
+        <CheckCircle2 className="h-5 w-5 text-green-600" />
         <p className="text-sm text-green-900">{address} is verified.</p>
       </div>
     );
@@ -79,7 +79,11 @@ export function EmailVerification({ jobId, email, verified, onVerified }: EmailV
         setError(result.fields?.[0]?.message ?? result.message);
         return;
       }
-      onVerified({ email: address, token: result.data.verificationToken, hasExistingApplication: result.data.hasExistingApplication });
+      onVerified({
+        email: address,
+        token: result.data.verificationToken,
+        hasExistingApplication: result.data.hasExistingApplication,
+      });
     } catch {
       setError(GENERIC_ERROR);
     } finally {
@@ -90,13 +94,20 @@ export function EmailVerification({ jobId, email, verified, onVerified }: EmailV
   const codeSent = sentTo === address;
 
   return (
-    <div className="flex flex-col gap-3 p-4 bg-slate-50 border border-slate-200 rounded-lg">
+    <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
       <p className="text-sm font-semibold text-gray-900">Verify your email address</p>
       {!codeSent ? (
         <>
-          <p className="text-sm text-slate-600">We&apos;ll email you a 6-digit code to confirm this address is yours.</p>
+          <p className="text-sm text-slate-600">
+            We&apos;ll email you a 6-digit code to confirm this address is yours.
+          </p>
           <div>
-            <Button variant="primary" onClick={sendCode} isLoading={busy} disabled={!EMAIL_PATTERN.test(address)}>
+            <Button
+              variant="primary"
+              onClick={sendCode}
+              isLoading={busy}
+              disabled={!EMAIL_PATTERN.test(address)}
+            >
               Send code
             </Button>
           </div>
@@ -104,7 +115,8 @@ export function EmailVerification({ jobId, email, verified, onVerified }: EmailV
       ) : (
         <>
           <p className="text-sm text-slate-600">
-            We sent a code to <strong>{address}</strong>. It expires in {codeMinutes} minutes; check your spam folder if you don&apos;t see it.
+            We sent a code to <strong>{address}</strong>. It expires in {codeMinutes} minutes; check
+            your spam folder if you don&apos;t see it.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <input
@@ -114,9 +126,14 @@ export function EmailVerification({ jobId, email, verified, onVerified }: EmailV
               autoComplete="one-time-code"
               placeholder="123456"
               aria-label="Verification code"
-              className="w-32 px-3 py-2 border border-slate-300 rounded-md text-center tracking-[0.3em]"
+              className="w-32 rounded-md border border-slate-300 px-3 py-2 text-center tracking-[0.3em]"
             />
-            <Button variant="primary" onClick={confirmCode} isLoading={busy} disabled={code.length !== 6}>
+            <Button
+              variant="primary"
+              onClick={confirmCode}
+              isLoading={busy}
+              disabled={code.length !== 6}
+            >
               Verify
             </Button>
             <Button variant="ghost" onClick={sendCode} disabled={busy || resendIn > 0}>

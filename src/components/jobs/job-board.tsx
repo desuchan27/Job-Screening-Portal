@@ -9,8 +9,8 @@ import type { JobPosting } from "@/types/job";
 export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [experienceFilter, setExperienceFilter] = useState("");
-  const [jobStatusFilter, setJobStatusFilter] = useState<'all' | 'open' | 'closed'>("all");
-  const [sortBy, setSortBy] = useState<'latest' | 'name' | 'soonest'>("latest");
+  const [jobStatusFilter, setJobStatusFilter] = useState<"all" | "open" | "closed">("all");
+  const [sortBy, setSortBy] = useState<"latest" | "name" | "soonest">("latest");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [showHeader, setShowHeader] = useState(true);
 
@@ -40,32 +40,34 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
 
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(job =>
-        job.title.toLowerCase().includes(query) ||
-        job.description.toLowerCase().includes(query) ||
-        (job.qualifications && job.qualifications.some(qual => 
-          qual.toLowerCase().includes(query)
-        ))
+      filtered = filtered.filter(
+        (job) =>
+          job.title.toLowerCase().includes(query) ||
+          job.description.toLowerCase().includes(query) ||
+          (job.qualifications &&
+            job.qualifications.some((qual) => qual.toLowerCase().includes(query))),
       );
     }
 
     if (experienceFilter.trim()) {
       const expQuery = experienceFilter.toLowerCase();
-      filtered = filtered.filter(job => {
+      filtered = filtered.filter((job) => {
         if (!job.qualifications) return false;
-        return job.qualifications.some(qual => {
-          const qualLower = qual.toLowerCase();
-          return qualLower.includes('experience') ||
-                 qualLower.includes('year') ||
-                 qualLower.includes('minimum') ||
-                 qualLower.includes('preferred') ||
-                 qualLower.includes('entry') ||
-                 qualLower.includes('senior') ||
-                 qualLower.includes('junior') ||
-                 qualLower.includes('graduate') ||
-                 qualLower.includes('fresh');
-        }) && job.qualifications.some(qual => 
-          qual.toLowerCase().includes(expQuery)
+        return (
+          job.qualifications.some((qual) => {
+            const qualLower = qual.toLowerCase();
+            return (
+              qualLower.includes("experience") ||
+              qualLower.includes("year") ||
+              qualLower.includes("minimum") ||
+              qualLower.includes("preferred") ||
+              qualLower.includes("entry") ||
+              qualLower.includes("senior") ||
+              qualLower.includes("junior") ||
+              qualLower.includes("graduate") ||
+              qualLower.includes("fresh")
+            );
+          }) && job.qualifications.some((qual) => qual.toLowerCase().includes(expQuery))
         );
       });
     }
@@ -76,9 +78,9 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
         return isClosed(a) ? 1 : -1;
       }
 
-      if (sortBy === 'name') {
+      if (sortBy === "name") {
         return a.title.localeCompare(b.title);
-      } else if (sortBy === 'soonest') {
+      } else if (sortBy === "soonest") {
         if (!a.deadline && !b.deadline) return 0;
         if (!a.deadline) return 1;
         if (!b.deadline) return -1;
@@ -107,18 +109,21 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
 
   return (
     <div className="min-h-screen bg-linear-to-b">
-      <header className="bg-white/60 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className={`mb-6 transition-all duration-500 ease-out ${showHeader ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'} overflow-hidden`}>
-            <h1 className="text-lg md:text-4xl font-bold text-accent">
-              Jobs and Opportunities
-            </h1>
-            <p className="md:mt-2 text-sm text-gray-600">Join our team in providing compassionate healthcare to the community of Butuan and beyond.</p>
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/60 backdrop-blur-sm">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <div
+            className={`mb-6 transition-all duration-500 ease-out ${showHeader ? "max-h-40 opacity-100" : "max-h-0 opacity-0"} overflow-hidden`}
+          >
+            <h1 className="text-accent text-lg font-bold md:text-4xl">Jobs and Opportunities</h1>
+            <p className="text-sm text-gray-600 md:mt-2">
+              Join our team in providing compassionate healthcare to the community of Butuan and
+              beyond.
+            </p>
           </div>
-          
-          <div className="flex flex-col xl:flex-row items-end gap-4">
-            <div className="flex flex-row gap-[0.5rem] w-full">
-              <div className="flex-1 flex flex-col gap-2">
+
+          <div className="flex flex-col items-end gap-4 xl:flex-row">
+            <div className="flex w-full flex-row gap-[0.5rem]">
+              <div className="flex flex-1 flex-col gap-2">
                 <label htmlFor="job-search" className="text-sm font-medium text-gray-700">
                   Search
                 </label>
@@ -128,13 +133,13 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onClear={() => setSearchQuery("")}
-                  leftIcon={<Search className="w-4 h-4" />}
+                  leftIcon={<Search className="h-4 w-4" />}
                   variant="search"
                   size="md"
                   showClearButton={true}
                 />
               </div>
-              <div className="md:w-72 flex flex-col gap-2">
+              <div className="flex flex-col gap-2 md:w-72">
                 <label htmlFor="experience-filter" className="text-sm font-medium text-gray-700">
                   Filter by Experience
                 </label>
@@ -144,34 +149,40 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
                   value={experienceFilter}
                   onChange={(e) => setExperienceFilter(e.target.value)}
                   onClear={() => setExperienceFilter("")}
-                  leftIcon={<Filter className="w-4 h-4" />}
+                  leftIcon={<Filter className="h-4 w-4" />}
                   variant="search"
                   size="md"
                   showClearButton={true}
                 />
               </div>
             </div>
-            <div className={`flex flex-row gap-[0.5rem] w-full overflow-x-auto ${showMobileFilters ? 'flex' : 'hidden'} xl:flex`}>
-              <div className="md:w-48 flex flex-col items-start gap-1">
-                <label htmlFor="job-status" className="text-xs text-gray-700 whitespace-nowrap">Status:</label>
+            <div
+              className={`flex w-full flex-row gap-[0.5rem] overflow-x-auto ${showMobileFilters ? "flex" : "hidden"} xl:flex`}
+            >
+              <div className="flex flex-col items-start gap-1 md:w-48">
+                <label htmlFor="job-status" className="text-xs whitespace-nowrap text-gray-700">
+                  Status:
+                </label>
                 <select
                   id="job-status"
                   value={jobStatusFilter}
-                  onChange={e => setJobStatusFilter(e.target.value as 'all' | 'open' | 'closed')}
-                  className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-accent focus:border-accent bg-white"
+                  onChange={(e) => setJobStatusFilter(e.target.value as "all" | "open" | "closed")}
+                  className="focus:ring-accent focus:border-accent w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
                 >
                   <option value="all">All Jobs</option>
                   <option value="open">Open Jobs</option>
                   <option value="closed">Closed Jobs</option>
                 </select>
               </div>
-              <div className="md:w-56 flex flex-col items-start gap-1">
-                <label htmlFor="sort-by" className="text-xs text-gray-700 whitespace-nowrap">Sort by:</label>
+              <div className="flex flex-col items-start gap-1 md:w-56">
+                <label htmlFor="sort-by" className="text-xs whitespace-nowrap text-gray-700">
+                  Sort by:
+                </label>
                 <select
                   id="sort-by"
                   value={sortBy}
-                  onChange={e => setSortBy(e.target.value as 'latest' | 'name' | 'soonest')}
-                  className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:ring-accent focus:border-accent bg-white"
+                  onChange={(e) => setSortBy(e.target.value as "latest" | "name" | "soonest")}
+                  className="focus:ring-accent focus:border-accent w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
                 >
                   <option value="latest">Latest published</option>
                   <option value="soonest">Soonest deadline</option>
@@ -179,23 +190,27 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
                 </select>
               </div>
             </div>
-            <div className="block xl:hidden w-full">
+            <div className="block w-full xl:hidden">
               <button
                 type="button"
-                className="text-sm text-blue-600 flex items-center gap-1 px-2 py-1 rounded hover:bg-blue-50 transition ml-auto"
-                onClick={() => setShowMobileFilters(v => !v)}
+                className="ml-auto flex items-center gap-1 rounded px-2 py-1 text-sm text-blue-600 transition hover:bg-blue-50"
+                onClick={() => setShowMobileFilters((v) => !v)}
               >
                 More filters
-                {showMobileFilters ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                {showMobileFilters ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
               </button>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {jobs.length === 0 && (
-          <div className="flex items-center justify-center min-h-[400px]">
+          <div className="flex min-h-[400px] items-center justify-center">
             <div className="text-center">
               <svg
                 className="mx-auto h-24 w-24 text-gray-400"
@@ -213,9 +228,7 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
               <h3 className="mt-4 text-xl font-semibold text-gray-900">
                 No job postings available
               </h3>
-              <p className="mt-2 text-gray-600">
-                Check back later for new opportunities!
-              </p>
+              <p className="mt-2 text-gray-600">Check back later for new opportunities!</p>
             </div>
           </div>
         )}
@@ -224,23 +237,23 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
           <>
             <div className="mb-8">
               <h2 className="text-2xl font-bold text-gray-900">
-                {searchQuery || experienceFilter ? 'Search Results' : 'Available Positions'}
+                {searchQuery || experienceFilter ? "Search Results" : "Available Positions"}
               </h2>
-              <div className="mt-1 flex flex-col sm:flex-row sm:items-center gap-2 text-gray-600">
+              <div className="mt-1 flex flex-col gap-2 text-gray-600 sm:flex-row sm:items-center">
                 <span>
                   {filteredJobs.length} {filteredJobs.length === 1 ? "position" : "positions"}{" "}
-                  {searchQuery || experienceFilter ? 'found' : 'currently open'}
+                  {searchQuery || experienceFilter ? "found" : "currently open"}
                 </span>
                 {(searchQuery || experienceFilter) && (
                   <>
                     <span className="hidden sm:inline">•</span>
                     <button
                       onClick={() => {
-                        setSearchQuery('');
-                        setExperienceFilter('');
-                        setJobStatusFilter('all');
+                        setSearchQuery("");
+                        setExperienceFilter("");
+                        setJobStatusFilter("all");
                       }}
-                      className="text-blue-600 hover:text-blue-700 text-sm underline"
+                      className="text-sm text-blue-600 underline hover:text-blue-700"
                     >
                       Clear filters
                     </button>
@@ -250,29 +263,27 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
             </div>
 
             {filteredJobs.length === 0 && (searchQuery || experienceFilter) ? (
-              <div className="text-center py-12">
-                <div className="mx-auto h-24 w-24 text-gray-400 mb-4">
-                  <Search className="w-full h-full" />
+              <div className="py-12 text-center">
+                <div className="mx-auto mb-4 h-24 w-24 text-gray-400">
+                  <Search className="h-full w-full" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                  No jobs found
-                </h3>
-                <p className="text-gray-600 mb-4">
+                <h3 className="mb-2 text-xl font-semibold text-gray-900">No jobs found</h3>
+                <p className="mb-4 text-gray-600">
                   No jobs match your search criteria. Try adjusting your search terms.
                 </p>
                 <button
                   onClick={() => {
-                    setSearchQuery('');
-                    setExperienceFilter('');
-                    setJobStatusFilter('all');
+                    setSearchQuery("");
+                    setExperienceFilter("");
+                    setJobStatusFilter("all");
                   }}
-                  className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  className="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-700"
                 >
                   View all jobs
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-[0.5rem]">
+              <div className="grid grid-cols-1 gap-[0.5rem] md:grid-cols-2 2xl:grid-cols-3">
                 {filteredJobs.map((job) => (
                   <JobCard key={job.id} job={job} />
                 ))}
@@ -282,11 +293,10 @@ export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
         )}
       </main>
 
-      <footer className="mt-20 bg-white/80 backdrop-blur-sm border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <footer className="mt-20 border-t border-slate-200 bg-white/80 backdrop-blur-sm">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <p className="text-center text-gray-600">
-            © {new Date().getFullYear()} Job Screening Portal. All rights
-            reserved.
+            © {new Date().getFullYear()} Job Screening Portal. All rights reserved.
           </p>
         </div>
       </footer>

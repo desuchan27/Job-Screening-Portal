@@ -4,7 +4,7 @@ import { alertUploadError } from "@/components/application/upload-helpers";
 import { FilePreviewModal } from "@/components/ui/file-preview-modal";
 import { useUploadThing } from "@/lib/uploadthing";
 import type { JobRequirement } from "@/types/job";
-import { CheckIcon,Eye,FileText,Upload,X } from "lucide-react";
+import { CheckIcon, Eye, FileText, Upload, X } from "lucide-react";
 import { useState } from "react";
 
 export interface DynamicFileUploadProps {
@@ -57,7 +57,6 @@ export function DynamicFileUpload({
     acceptStr = "image/*";
   }
 
-
   const { startUpload } = useUploadThing("requirementDocument", {
     onUploadError: (error) => alertUploadError(error, "Failed to upload file. Please try again."),
   });
@@ -77,12 +76,12 @@ export function DynamicFileUpload({
         onChange([...currentUrls, ...newUrls]);
         // Trigger completion for the last uploaded file (or all if we supported batched analysis)
         if (onUploadComplete && result.length > 0) {
-           onUploadComplete(result[result.length - 1].ufsUrl);
+          onUploadComplete(result[result.length - 1].ufsUrl);
         }
       } else {
         onChange(result[0].ufsUrl);
         if (onUploadComplete) {
-           onUploadComplete(result[0].ufsUrl);
+          onUploadComplete(result[0].ufsUrl);
         }
       }
     } catch (error) {
@@ -115,16 +114,16 @@ export function DynamicFileUpload({
       <label className="text-sm font-medium text-gray-700">
         {requirement.name}
         {isReqMandatory ? (
-          <span className="text-red-500 ml-1">*</span>
+          <span className="ml-1 text-red-500">*</span>
         ) : (
-          <span className="text-gray-400 text-xs font-normal ml-1">(optional)</span>
+          <span className="ml-1 text-xs font-normal text-gray-400">(optional)</span>
         )}
       </label>
 
       {isMultiple ? (
         <div className="space-y-3">
           {/* Add Files Button - Always on top */}
-          <label className="flex items-center justify-center gap-2 p-4 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400 hover:bg-slate-50 transition-colors">
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 p-4 transition-colors hover:border-gray-400 hover:bg-slate-50">
             <input
               type="file"
               accept={acceptStr}
@@ -135,18 +134,18 @@ export function DynamicFileUpload({
             />
             {isUploading ? (
               <>
-                <div className="w-5 h-5 border-2 border-slate-600 border-t-transparent rounded-full animate-spin" />
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-slate-600 border-t-transparent" />
                 <span className="text-sm text-slate-600">Uploading...</span>
               </>
             ) : (
               <>
-                <Upload className="w-5 h-5 text-gray-400" />
+                <Upload className="h-5 w-5 text-gray-400" />
                 <span className="text-sm font-medium text-gray-700">
                   {value && Array.isArray(value) && value.length > 0
                     ? "Add more files"
                     : "Click to upload files"}
                 </span>
-                <span className="text-xs text-slate-500 mt-1 block text-center">
+                <span className="mt-1 block text-center text-xs text-slate-500">
                   {typeLabel} (Max 4MB)
                 </span>
               </>
@@ -161,24 +160,22 @@ export function DynamicFileUpload({
                 return (
                   <div
                     key={index}
-                    className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors relative"
+                    className="relative flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3 transition-colors hover:border-gray-300"
                   >
                     {uploadingIndex === index && (
-                      <div className="absolute inset-0 bg-white bg-opacity-95 rounded-lg flex items-center justify-center z-10">
+                      <div className="bg-opacity-95 absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white">
                         <div className="text-center">
-                          <div className="w-6 h-6 border-2 border-slate-600 border-t-transparent rounded-full animate-spin mb-1 mx-auto" />
+                          <div className="mx-auto mb-1 h-6 w-6 animate-spin rounded-full border-2 border-slate-600 border-t-transparent" />
                           <p className="text-xs text-slate-600">Uploading...</p>
                         </div>
                       </div>
                     )}
-                    <FileText className="w-5 h-5 text-slate-600 shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
+                    <FileText className="h-5 w-5 shrink-0 text-slate-600" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-gray-900">
                         {requirement.name} {index + 1}
                       </p>
-                      <p className="text-xs text-slate-500 truncate">
-                        {filename}
-                      </p>
+                      <p className="truncate text-xs text-slate-500">{filename}</p>
                     </div>
                     <div className="flex items-center gap-1">
                       <label className="cursor-pointer">
@@ -194,15 +191,13 @@ export function DynamicFileUpload({
                             try {
                               const result = await startUpload([file]);
                               if (result && result[0]) {
-                                const currentUrls = Array.isArray(value)
-                                  ? value
-                                  : [];
+                                const currentUrls = Array.isArray(value) ? value : [];
                                 const newUrls = [...currentUrls];
                                 newUrls[index] = result[0].ufsUrl;
                                 onChange(newUrls);
-                                
+
                                 if (onUploadComplete) {
-                                   onUploadComplete(result[0].ufsUrl);
+                                  onUploadComplete(result[0].ufsUrl);
                                 }
                               }
                             } catch (error) {
@@ -216,25 +211,25 @@ export function DynamicFileUpload({
                           className="hidden"
                           disabled={isUploading}
                         />
-                        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-700 bg-gray-100 rounded hover:bg-gray-200 transition-colors">
-                          <Upload className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1 rounded bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200">
+                          <Upload className="h-3 w-3" />
                           Change
                         </span>
                       </label>
                       <button
                         onClick={() => handlePreview(url)}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-gray-700 bg-slate-50 rounded hover:bg-gray-100 transition-colors"
+                        className="inline-flex items-center gap-1 rounded bg-slate-50 px-2 py-1 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
                         type="button"
                       >
-                        <Eye className="w-3 h-3" />
+                        <Eye className="h-3 w-3" />
                         Preview
                       </button>
                       <button
                         onClick={() => handleRemove(index)}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-700 bg-red-50 rounded hover:bg-red-100 transition-colors"
+                        className="inline-flex items-center gap-1 rounded bg-red-50 px-2 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
                         type="button"
                       >
-                        <X className="w-3 h-3" />
+                        <X className="h-3 w-3" />
                         Remove
                       </button>
                     </div>
@@ -248,17 +243,17 @@ export function DynamicFileUpload({
         <>
           {typeof value === "string" && value ? (
             // Success State
-            <div className="flex items-start gap-3 p-4 md:p-6 bg-white border border-slate-200 hover:border-black transition-all rounded-lg relative">
+            <div className="relative flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 transition-all hover:border-black md:p-6">
               {isUploading && (
-                <div className="absolute inset-0 bg-white bg-opacity-95 rounded-lg flex items-center justify-center z-10">
+                <div className="bg-opacity-95 absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white">
                   <div className="text-center">
-                    <div className="w-8 h-8 border-4 border-slate-600 border-t-transparent rounded-full animate-spin mb-2 mx-auto" />
+                    <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-slate-600 border-t-transparent" />
                     <p className="text-sm text-slate-600">Uploading new file...</p>
                   </div>
                 </div>
               )}
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-green-900 mb-2">
+              <div className="min-w-0 flex-1">
+                <p className="mb-2 text-sm font-semibold text-green-900">
                   File uploaded successfully
                 </p>
                 <div className="flex gap-2">
@@ -270,26 +265,26 @@ export function DynamicFileUpload({
                       className="hidden"
                       disabled={isUploading}
                     />
-                    <span className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-black rounded-md hover:bg-black/75 transition-colors">
-                      <Upload className="w-3 h-3" />
+                    <span className="inline-flex items-center gap-1 rounded-md bg-black px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-black/75">
+                      <Upload className="h-3 w-3" />
                       Change File
                     </span>
                   </label>
                   <button
                     onClick={() => handlePreview(value)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+                    className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200"
                     type="button"
                   >
-                    <Eye className="w-3 h-3" />
+                    <Eye className="h-3 w-3" />
                     Preview
                   </button>
                 </div>
               </div>
-              <CheckIcon className="w-4 h-4 text-green-600 shrink-0" />
+              <CheckIcon className="h-4 w-4 shrink-0 text-green-600" />
             </div>
           ) : (
             // Upload State
-            <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400 hover:bg-slate-50 transition-colors">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-gray-300 p-6 transition-colors hover:border-gray-400 hover:bg-slate-50">
               <input
                 type="file"
                 accept={acceptStr}
@@ -299,18 +294,14 @@ export function DynamicFileUpload({
               />
               {isUploading ? (
                 <>
-                  <div className="w-8 h-8 border-4 border-slate-600 border-t-transparent rounded-full animate-spin mb-2" />
+                  <div className="mb-2 h-8 w-8 animate-spin rounded-full border-4 border-slate-600 border-t-transparent" />
                   <p className="text-sm text-slate-600">Uploading...</p>
                 </>
               ) : (
                 <>
-                  <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                  <p className="text-sm font-medium text-gray-700">
-                    Click to upload file
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    {typeLabel} (Max 4MB)
-                  </p>
+                  <Upload className="mb-2 h-8 w-8 text-gray-400" />
+                  <p className="text-sm font-medium text-gray-700">Click to upload file</p>
+                  <p className="mt-1 text-xs text-slate-500">{typeLabel} (Max 4MB)</p>
                 </>
               )}
             </label>

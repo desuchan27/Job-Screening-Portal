@@ -40,7 +40,9 @@ const SECTIONS: { title: string; body: string[] }[] = [
   },
   {
     title: "How long we keep it",
-    body: ["[PLACEHOLDER: retention period, e.g. one year after the hiring round closes], after which it is deleted."],
+    body: [
+      "[PLACEHOLDER: retention period, e.g. one year after the hiring round closes], after which it is deleted.",
+    ],
   },
   {
     title: "Who we share it with",
@@ -58,18 +60,18 @@ const SECTIONS: { title: string; body: string[] }[] = [
 
 export default function PrivacyPage() {
   return (
-    <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
       <Link href="/" className="text-sm font-semibold text-black">
         Back to job postings
       </Link>
-      <h1 className="text-2xl font-bold text-gray-900 mt-6 mb-2">Privacy Notice</h1>
-      <p className="text-sm text-slate-500 mb-8">Version {PRIVACY_NOTICE_VERSION}</p>
+      <h1 className="mt-6 mb-2 text-2xl font-bold text-gray-900">Privacy Notice</h1>
+      <p className="mb-8 text-sm text-slate-500">Version {PRIVACY_NOTICE_VERSION}</p>
       <div className="space-y-6">
         {SECTIONS.map((section) => (
           <section key={section.title}>
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">{section.title}</h2>
+            <h2 className="mb-2 text-lg font-semibold text-gray-900">{section.title}</h2>
             {section.body.map((paragraph) => (
-              <p key={paragraph} className="text-slate-700 leading-relaxed">
+              <p key={paragraph} className="leading-relaxed text-slate-700">
                 {paragraph}
               </p>
             ))}

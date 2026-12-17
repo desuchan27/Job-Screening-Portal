@@ -1,7 +1,6 @@
 import { normalizeFieldKey } from "@/lib/form-fields";
 import type { ApplicationFormGroup } from "@/types/application";
 
-
 export const BASIC_INFO_ITEMS: NonNullable<ApplicationFormGroup["items"]> = [
   {
     type: "text",
@@ -54,11 +53,15 @@ export function isItemEnabled(item: NonNullable<ApplicationFormGroup["items"]>[n
   return item.isEnabled !== false;
 }
 
-export function sortItemsByOrder(items: NonNullable<ApplicationFormGroup["items"]>): NonNullable<ApplicationFormGroup["items"]> {
+export function sortItemsByOrder(
+  items: NonNullable<ApplicationFormGroup["items"]>,
+): NonNullable<ApplicationFormGroup["items"]> {
   return [...items].sort((a, b) => (a.order || 0) - (b.order || 0));
 }
 
-export function mergeBasicInfoIntoFirstGroup(schema: ApplicationFormGroup[]): ApplicationFormGroup[] {
+export function mergeBasicInfoIntoFirstGroup(
+  schema: ApplicationFormGroup[],
+): ApplicationFormGroup[] {
   const sorted = [...schema]
     .sort((a, b) => (a.order || 0) - (b.order || 0))
     .map((group) => ({
@@ -89,7 +92,9 @@ export function mergeBasicInfoIntoFirstGroup(schema: ApplicationFormGroup[]): Ap
     );
 
     const basicKeys = new Set(
-      BASIC_INFO_ITEMS.map((item) => normalizeFieldKey(item.fieldKey || item.label || "")).filter(Boolean),
+      BASIC_INFO_ITEMS.map((item) => normalizeFieldKey(item.fieldKey || item.label || "")).filter(
+        Boolean,
+      ),
     );
 
     const basicItems = BASIC_INFO_ITEMS.map((item) => {

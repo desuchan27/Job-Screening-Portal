@@ -27,7 +27,11 @@ export async function submitApplication(
   const { turnstileToken, ...input } = raw;
   const token = turnstileTokenInput.safeParse(turnstileToken);
   if (!token.success || !(await verifyTurnstile(token.data ?? undefined))) {
-    return { ok: false, code: "CAPTCHA_FAILED", message: "Please complete the security check and try again." };
+    return {
+      ok: false,
+      code: "CAPTCHA_FAILED",
+      message: "Please complete the security check and try again.",
+    };
   }
   return forward(submitInput, input, api.submit);
 }

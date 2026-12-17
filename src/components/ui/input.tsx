@@ -11,12 +11,8 @@ type InputProps = {
   size?: "sm" | "md" | "lg";
   placeholder?: string;
   value?: string;
-  onChange?: (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => void;
-  onKeyDown?: (
-    e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => void;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   onClear?: () => void;
   name?: string;
   id?: string;
@@ -28,10 +24,7 @@ type InputProps = {
   showClearButton?: boolean;
 };
 
-export const Input = forwardRef<
-  HTMLInputElement | HTMLTextAreaElement,
-  InputProps
->(
+export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputProps>(
   (
     {
       label,
@@ -53,7 +46,7 @@ export const Input = forwardRef<
       autoFocus = false,
       showClearButton = false,
     },
-    ref
+    ref,
   ) => {
     // Size variants to match button sizes
     const sizeClasses = {
@@ -63,7 +56,7 @@ export const Input = forwardRef<
     };
 
     const baseClasses = `w-full ${sizeClasses[size]} border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-accent focus:border-transparent transition-all`;
-    
+
     // Enhanced styling for search variant
 
     const inputId = id || name;
@@ -74,12 +67,13 @@ export const Input = forwardRef<
     return (
       <div className={`flex flex-col gap-2 ${className}`}>
         {label && (
-          <label
-            htmlFor={inputId}
-            className="text-sm font-medium text-gray-700"
-          >
+          <label htmlFor={inputId} className="text-sm font-medium text-gray-700">
             {label}
-            {isMandatory ? <span className="text-red-500 ml-1">*</span> : <span className="text-gray-400 text-xs font-normal ml-1">(optional)</span>}
+            {isMandatory ? (
+              <span className="ml-1 text-red-500">*</span>
+            ) : (
+              <span className="ml-1 text-xs font-normal text-gray-400">(optional)</span>
+            )}
           </label>
         )}
 
@@ -109,10 +103,10 @@ export const Input = forwardRef<
             autoFocus={autoFocus}
             className={baseClasses}
           />
-        ) : (leftIcon || hasRightIcon) ? (
+        ) : leftIcon || hasRightIcon ? (
           <div className="relative">
             {leftIcon && (
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <div className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400">
                 {leftIcon}
               </div>
             )}
@@ -126,28 +120,22 @@ export const Input = forwardRef<
               onChange={onChange}
               onKeyDown={onKeyDown}
               autoFocus={autoFocus}
-              className={`${baseClasses} ${
-                hasLeftIcon ? "pl-10" : ""
-              } ${
+              className={`${baseClasses} ${hasLeftIcon ? "pl-10" : ""} ${
                 hasRightIcon ? "pr-10" : ""
               }`}
             />
             {hasRightIcon && (
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+              <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
                 {hasClearButton && (
                   <button
                     type="button"
                     onClick={onClear}
-                    className="text-gray-400 hover:text-gray-600 transition-colors p-1"
+                    className="p-1 text-gray-400 transition-colors hover:text-gray-600"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="h-4 w-4" />
                   </button>
                 )}
-                {rightIcon && (
-                  <div className="text-gray-400">
-                    {rightIcon}
-                  </div>
-                )}
+                {rightIcon && <div className="text-gray-400">{rightIcon}</div>}
               </div>
             )}
           </div>
@@ -167,7 +155,7 @@ export const Input = forwardRef<
         )}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = "Input";

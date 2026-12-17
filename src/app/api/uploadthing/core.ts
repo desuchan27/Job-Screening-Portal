@@ -2,10 +2,7 @@ import type { NextRequest } from "next/server";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
 import { ApiError, api } from "@/server/api-client";
-import {
-  APPLICANT_SESSION_COOKIE,
-  verifyApplicantSessionToken,
-} from "@/server/applicant-session";
+import { APPLICANT_SESSION_COOKIE, verifyApplicantSessionToken } from "@/server/applicant-session";
 
 const f = createUploadthing();
 
@@ -14,7 +11,10 @@ const f = createUploadthing();
 async function requireApplicantSession({ req }: { req: NextRequest }) {
   const sessionId = verifyApplicantSessionToken(req.cookies.get(APPLICANT_SESSION_COOKIE)?.value);
   if (!sessionId) {
-    throw new UploadThingError({ code: "FORBIDDEN", message: "Your session expired. Reload the page." });
+    throw new UploadThingError({
+      code: "FORBIDDEN",
+      message: "Your session expired. Reload the page.",
+    });
   }
   const applicantIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
   try {
@@ -30,7 +30,13 @@ async function requireApplicantSession({ req }: { req: NextRequest }) {
 
 // Runs on UploadThing's callback to this server, which carries no applicant cookie; the session comes from the middleware's metadata.
 function registerAs(kind: "photo" | "document") {
-  return async ({ metadata, file }: { metadata: { sessionId: string }; file: { key: string; name: string; size: number; ufsUrl: string } }) => {
+  return async ({
+    metadata,
+    file,
+  }: {
+    metadata: { sessionId: string };
+    file: { key: string; name: string; size: number; ufsUrl: string };
+  }) => {
     await api.registerUpload(
       { key: file.key, name: file.name.slice(0, 300), size: file.size, kind },
       { applicantIp: null, applicantSession: metadata.sessionId },

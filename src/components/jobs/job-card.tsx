@@ -12,27 +12,32 @@ interface JobCardProps {
   qualifications?: string[];
 }
 
-export function JobCard({ 
-  job, 
-  showApplyButton = true, 
+export function JobCard({
+  job,
+  showApplyButton = true,
   showDescription = false,
-  qualifications 
+  qualifications,
 }: JobCardProps) {
   const now = new Date();
   const phtOffset = 8 * 60; // PHT is UTC+8
   const localOffset = now.getTimezoneOffset();
   const phtTime = new Date(now.getTime() + (phtOffset + localOffset) * 60 * 1000);
   const today = new Date(phtTime.getFullYear(), phtTime.getMonth(), phtTime.getDate());
-  
+
   const deadlineDate = job.deadline ? new Date(job.deadline) : null;
-  const deadlineDay = deadlineDate ? new Date(deadlineDate.getFullYear(), deadlineDate.getMonth(), deadlineDate.getDate()) : null;
-  
-  const daysUntilDeadline = deadlineDay ? Math.floor((deadlineDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) : null;
-  
+  const deadlineDay = deadlineDate
+    ? new Date(deadlineDate.getFullYear(), deadlineDate.getMonth(), deadlineDate.getDate())
+    : null;
+
+  const daysUntilDeadline = deadlineDay
+    ? Math.floor((deadlineDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+    : null;
+
   const isToday = daysUntilDeadline === 0;
   const isBeforeToday = daysUntilDeadline !== null && daysUntilDeadline < 0;
-  const showCountdown = daysUntilDeadline !== null && daysUntilDeadline >= 0 && daysUntilDeadline <= 5;
-  
+  const showCountdown =
+    daysUntilDeadline !== null && daysUntilDeadline >= 0 && daysUntilDeadline <= 5;
+
   const formattedDeadline = job.deadline
     ? new Date(job.deadline).toLocaleDateString("en-US", {
         year: "numeric",
@@ -45,33 +50,28 @@ export function JobCard({
   const isPastDeadline = isBeforeToday;
 
   // If job is ACTIVE but past deadline, treat it as CLOSED
-  const effectiveStatus =
-    job.status === "ACTIVE" && isPastDeadline ? "CLOSED" : job.status;
+  const effectiveStatus = job.status === "ACTIVE" && isPastDeadline ? "CLOSED" : job.status;
   const canApply = effectiveStatus === "ACTIVE";
 
   const displayQualifications = qualifications || job.qualifications;
 
   return (
-    <div className="group flex flex-col relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:shadow-xl hover:border-black">
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 transition-all duration-300 hover:border-black hover:shadow-xl">
       <div className="absolute top-4 right-4">
         <StatusBadge status={effectiveStatus} />
       </div>
 
-      <h3 className="mb-3 text-2xl font-bold text-gray-900 transition-colors pr-20">
-        {job.title}
-      </h3>
+      <h3 className="mb-3 pr-20 text-2xl font-bold text-gray-900 transition-colors">{job.title}</h3>
 
       {showDescription && job.description && (
         <div className="mb-4">
-          <p className="text-sm text-gray-600 leading-relaxed">
-            {job.description}
-          </p>
+          <p className="text-sm leading-relaxed text-gray-600">{job.description}</p>
         </div>
       )}
 
       <div className="mb-4">
         {displayQualifications && displayQualifications.length > 0 ? (
-          <ul className="text-gray-600 space-y-1">
+          <ul className="space-y-1 text-gray-600">
             {displayQualifications.map((qual, index) => (
               <li key={index} className="flex items-start gap-2 text-sm">
                 <span className="text-accent text-sm">•</span>
@@ -80,25 +80,32 @@ export function JobCard({
             ))}
           </ul>
         ) : (
-          <p className="text-gray-600 text-sm italic">
-            No qualifications listed
-          </p>
+          <p className="text-sm text-gray-600 italic">No qualifications listed</p>
         )}
       </div>
 
-      <div className="flex flex-col mt-auto pt-[1rem] border-t border-slate-200">
-        <div className={`flex items-center justify-center gap-2 text-sm ${showApplyButton ? 'mb-4' : ''} mt-auto ${
-          isToday ? 'text-red-600 font-bold' : 
-          isBeforeToday ? 'text-gray-400 font-bold line-through' : 
-          showCountdown ? 'text-orange-600 font-bold' :
-          'text-gray-500'
-        }`}>
-          <Calendar className="w-4 h-4" />
+      <div className="mt-auto flex flex-col border-t border-slate-200 pt-[1rem]">
+        <div
+          className={`flex items-center justify-center gap-2 text-sm ${showApplyButton ? "mb-4" : ""} mt-auto ${
+            isToday
+              ? "font-bold text-red-600"
+              : isBeforeToday
+                ? "font-bold text-gray-400 line-through"
+                : showCountdown
+                  ? "font-bold text-orange-600"
+                  : "text-gray-500"
+          }`}
+        >
+          <Calendar className="h-4 w-4" />
           <span>
-            Deadline: {formattedDeadline} 
+            Deadline: {formattedDeadline}
             {showCountdown && (
               <span className="ml-1">
-                ({isToday ? 'TODAY' : `${daysUntilDeadline} day${daysUntilDeadline === 1 ? '' : 's'}`})
+                (
+                {isToday
+                  ? "TODAY"
+                  : `${daysUntilDeadline} day${daysUntilDeadline === 1 ? "" : "s"}`}
+                )
               </span>
             )}
           </span>
