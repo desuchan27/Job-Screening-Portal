@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-// A copy of ai-resume-screening/src/server/public-api/contract.ts. Change both in the same pair of PRs.
+// Shared contract: identical in ai-resume-screening (src/server/public-api/contract.ts) and
+// job-screening-portal (src/server/api-contract.ts). scripts/check-shared-files.ts compares them; change both together.
 
 export const PUBLIC_API_ERROR_CODES = [
   "UNAUTHORIZED",
@@ -27,8 +28,8 @@ export function responseEnvelope<T extends z.ZodType>(data: T) {
 
 const id = z.string().trim().min(1).max(100);
 
-// UploadThing file keys (`file.key` from the upload result). The server builds every download URL
-// itself, so clients never send URLs. Same pattern as FILE_KEY_PATTERN in src/lib/uploaded-files.ts.
+// UploadThing file keys (`file.key` from the upload result); the server builds every download URL itself.
+// Written out rather than imported from FILE_KEY_PATTERN so the portal's copy stays self-contained.
 const fileKey = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/, "Invalid file key.");
 
 const uploadedDocument = z.object({ requirementId: id, fileKey });
