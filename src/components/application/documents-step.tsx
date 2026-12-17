@@ -3,7 +3,7 @@
 import { Upload, FileText, X, CheckCircle2, Eye, CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { useUploadThing } from "@/lib/uploadthing";
-import { Button } from "@/components/buttons/button";
+import { Button } from "@/components/ui/button";
 import { FilePreviewModal } from "@/components/ui/file-preview-modal";
 import { fileKeyFromUrl } from "@/lib/file-keys";
 import { prefillApplication } from "@/server/actions/application";
@@ -21,12 +21,10 @@ function releaseRemovedUploads(previous: string | string[] | null | undefined, n
     if (!kept.has(url)) void removeUpload({ key: fileKeyFromUrl(url) });
   }
 }
-import type {
-  Step1Data,
-  JobRequirement,
-} from "@/lib/types";
+import type { Step1Data } from "@/types/application";
+import type { JobRequirement } from "@/types/job";
 
-interface Step1Props {
+interface DocumentsStepProps {
   data: Step1Data;
   updateData: (data: Partial<Step1Data>) => void;
   requirements: JobRequirement[];
@@ -40,14 +38,14 @@ function alertUploadError(error: Pick<Error, "message"> & { code: string }, fall
   alert(error.code === "FORBIDDEN" ? error.message : fallback);
 }
 
-export default function Step1Documents({
+export function DocumentsStep({
   data,
   updateData,
   requirements,
   jobId,
   onExtractedData,
   onPrefillLoadingEvent,
-}: Step1Props) {
+}: DocumentsStepProps) {
   return (
     <div className="space-y-6">
       <div>

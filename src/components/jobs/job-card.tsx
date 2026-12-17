@@ -1,9 +1,9 @@
 "use client";
 
 import { Calendar } from "lucide-react";
-import { JobPosting } from "@/lib/types";
+import type { JobPosting } from "@/types/job";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { Button } from "@/components/buttons/button";
+import { Button } from "@/components/ui/button";
 
 interface JobCardProps {
   job: JobPosting;
@@ -12,7 +12,7 @@ interface JobCardProps {
   qualifications?: string[];
 }
 
-export default function JobCard({ 
+export function JobCard({ 
   job, 
   showApplyButton = true, 
   showDescription = false,

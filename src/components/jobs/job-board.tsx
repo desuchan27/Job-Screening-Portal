@@ -2,9 +2,9 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { Search, Filter, ChevronDown, ChevronUp } from "lucide-react";
-import JobCard from "@/components/JobCard";
-import { Input } from "@/components/forms/input";
-import type { JobPosting } from "@/lib/types";
+import { JobCard } from "@/components/jobs/job-card";
+import { Input } from "@/components/ui/input";
+import type { JobPosting } from "@/types/job";
 
 export function JobBoard({ jobs }: { jobs: JobPosting[] }) {
   const [searchQuery, setSearchQuery] = useState("");

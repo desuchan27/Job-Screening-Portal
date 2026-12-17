@@ -9,20 +9,15 @@ import { PRIVACY_NOTICE_VERSION } from "@/lib/privacy";
 import Link from "next/link";
 import { submitApplication as submitToApi } from "@/server/actions/application";
 import { ConfirmationModal } from "@/components/ui/confirmation-modal";
-import JobCard from "@/components/JobCard";
+import { JobCard } from "@/components/jobs/job-card";
 
 import { ChevronLeft, ChevronRight, Check, ArrowLeft, X } from "lucide-react";
-import { Button } from "@/components/buttons/button";
+import { Button } from "@/components/ui/button";
 import { SuccessModal } from "@/components/ui/success-modal";
-import Step1Documents from "./application-steps/Step1Documents";
-import DynamicStep from "./application-steps/DynamicStep";
-import type {
-  ApplicationFormData,
-  ApplicationFormGroup,
-  Step1Data,
-  JobPosting,
-  JobRequirement,
-} from "@/lib/types";
+import { DocumentsStep } from "@/components/application/documents-step";
+import { FormGroupStep } from "@/components/application/form-group-step";
+import type { ApplicationFormData, ApplicationFormGroup, Step1Data } from "@/types/application";
+import type { JobPosting, JobRequirement } from "@/types/job";
 
 interface ApplicationFormProps {
   job: JobPosting;
@@ -161,7 +156,7 @@ function mergeBasicInfoIntoFirstGroup(schema: ApplicationFormGroup[]): Applicati
   });
 }
 
-export default function ApplicationForm({
+export function ApplicationForm({
   job,
   qualifications,
   requirements,
@@ -440,7 +435,7 @@ export default function ApplicationForm({
 
             <div className="bg-white md:rounded-2xl md:border border-slate-200 hover:border-black transition-all hover:shadow-md md:p-8 mb-6 relative">
               {currentStep === 1 && (
-                <Step1Documents
+                <DocumentsStep
                   data={formData.step1}
                   updateData={updateStep1}
                   requirements={requirements}
@@ -450,7 +445,7 @@ export default function ApplicationForm({
                 />
               )}
               {currentStep > 1 && currentStep <= totalSteps && (
-                <DynamicStep
+                <FormGroupStep
                   group={dynamicGroups[currentStep - 2]}
                   responses={formData.applicationFormResponses}
                   updateResponses={updateDynamicResponses}

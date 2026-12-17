@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle } from "lucide-react";
-import { Button } from "@/components/buttons/button";
+import { Button } from "@/components/ui/button";
 
 interface SuccessModalProps {
   isOpen: boolean;

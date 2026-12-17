@@ -2,7 +2,7 @@
 
 import { CheckCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/buttons/button";
+import { Button } from "@/components/ui/button";
 import { confirmEmailCode, requestEmailCode } from "@/server/actions/application";
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
