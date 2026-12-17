@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:shared": "node scripts/check-shared-files.mjs ../ai-resume-screening"
+    "check:shared": "node scripts/check-shared-files.mjs ../ai-resume-screening",
+    "sync:ui": "node scripts/sync-ui.mjs ../ai-resume-screening",
+    "check:ui": "node scripts/sync-ui.mjs ../ai-resume-screening --check"
   },
   "dependencies": {
     "@uploadthing/react": "^7.3.3",
