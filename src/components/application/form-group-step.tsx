@@ -3,7 +3,6 @@
 import { Input } from "@/components/ui/input";
 import type { ApplicationFormGroup, ApplicationFormItem, FormResponseValue } from "@/types/application";
 import { Sparkles } from "lucide-react";
-import { useState, useEffect } from "react";
 
 interface FormGroupStepProps {
   group: ApplicationFormGroup;
@@ -22,27 +21,8 @@ export function FormGroupStep({
   isPrefillLoading = false,
   extractedData,
 }: FormGroupStepProps) {
-  const [hasPrefilled, setHasPrefilled] = useState(false);
 
   const enabledItems = (group.items || []).filter((item) => item.isEnabled !== false);
-
-  useEffect(() => {
-    if (extractedData?.dynamicFormValues && !hasPrefilled) {
-      const formUpdates: Record<string, FormResponseValue> = {};
-      Object.entries(extractedData.dynamicFormValues).forEach(([key, value]) => {
-        if (!responses[key] && value) {
-          formUpdates[key] = value;
-        }
-      });
-
-      if (Object.keys(formUpdates).length > 0) {
-        updateResponses(formUpdates);
-        setHasPrefilled(true);
-      } else {
-        setHasPrefilled(true);
-      }
-    }
-  }, [extractedData, responses, updateResponses, hasPrefilled]);
 
   const handleInputChange = (fieldKey: string, value: FormResponseValue) => {
     updateResponses({ [fieldKey]: value });
@@ -89,7 +69,7 @@ export function FormGroupStep({
           </div>
         )}
         
-        {extractedData?.dynamicFormValues && hasPrefilled && !isPrefillLoading && (
+        {extractedData?.dynamicFormValues && !isPrefillLoading && (
           <div className="mt-3 flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
             <Sparkles className="w-4 h-4 text-blue-600" />
             <p className="text-sm text-blue-800">
