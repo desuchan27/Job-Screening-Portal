@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/buttons/button";
 import { confirmEmailCode, requestEmailCode } from "@/server/actions/application";
 
+const GENERIC_ERROR = "Something went wrong. Please try again.";
+
 export type VerifiedEmail = { email: string; token: string; hasExistingApplication: boolean };
 
 interface EmailVerificationProps {
@@ -28,6 +30,7 @@ export function EmailVerification({ jobId, email, verified, onVerified }: EmailV
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [resendIn, setResendIn] = useState(0);
+  const [codeMinutes, setCodeMinutes] = useState(10);
 
   const address = normalizeEmail(email);
   const isVerified = verified?.email === address;
@@ -50,27 +53,38 @@ export function EmailVerification({ jobId, email, verified, onVerified }: EmailV
   const sendCode = async () => {
     setBusy(true);
     setError(null);
-    const result = await requestEmailCode({ jobId, email: address });
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
+    try {
+      const result = await requestEmailCode({ jobId, email: address });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      setSentTo(address);
+      setCode("");
+      setResendIn(result.data.resendAfterSeconds);
+      setCodeMinutes(Math.round(result.data.expiresInSeconds / 60));
+    } catch {
+      setError(GENERIC_ERROR);
+    } finally {
+      setBusy(false);
     }
-    setSentTo(address);
-    setCode("");
-    setResendIn(result.data.resendAfterSeconds);
   };
 
   const confirmCode = async () => {
     setBusy(true);
     setError(null);
-    const result = await confirmEmailCode({ jobId, email: address, code });
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.fields?.[0]?.message ?? result.message);
-      return;
+    try {
+      const result = await confirmEmailCode({ jobId, email: address, code });
+      if (!result.ok) {
+        setError(result.fields?.[0]?.message ?? result.message);
+        return;
+      }
+      onVerified({ email: address, token: result.data.verificationToken, hasExistingApplication: result.data.hasExistingApplication });
+    } catch {
+      setError(GENERIC_ERROR);
+    } finally {
+      setBusy(false);
     }
-    onVerified({ email: address, token: result.data.verificationToken, hasExistingApplication: result.data.hasExistingApplication });
   };
 
   const codeSent = sentTo === address;
@@ -90,7 +104,7 @@ export function EmailVerification({ jobId, email, verified, onVerified }: EmailV
       ) : (
         <>
           <p className="text-sm text-slate-600">
-            We sent a code to <strong>{address}</strong>. It expires in 10 minutes; check your spam folder if you don&apos;t see it.
+            We sent a code to <strong>{address}</strong>. It expires in {codeMinutes} minutes; check your spam folder if you don&apos;t see it.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <input
