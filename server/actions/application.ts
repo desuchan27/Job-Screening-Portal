@@ -7,7 +7,9 @@ import {
   emailVerificationInput,
   prefillInput,
   submitInput,
+  type submitResult,
 } from "@/server/api-contract";
+import { verifyTurnstile } from "@/server/turnstile";
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; code: string; message: string; fields?: FieldError[] };
 
@@ -38,8 +40,14 @@ export async function prefillApplication(raw: z.input<typeof prefillInput>) {
   return forward(prefillInput, raw, api.prefill);
 }
 
-export async function submitApplication(raw: z.input<typeof submitInput>) {
-  return forward(submitInput, raw, api.submit);
+export async function submitApplication(
+  raw: z.input<typeof submitInput> & { turnstileToken?: string | null },
+): Promise<ActionResult<z.output<typeof submitResult>>> {
+  const { turnstileToken, ...input } = raw;
+  if (!(await verifyTurnstile(turnstileToken ?? undefined))) {
+    return { ok: false, code: "CAPTCHA_FAILED", message: "Please complete the security check and try again." };
+  }
+  return forward(submitInput, input, api.submit);
 }
 
 export async function requestEmailCode(raw: z.input<typeof emailVerificationInput>) {
