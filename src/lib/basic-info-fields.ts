@@ -1,14 +1,6 @@
-
+import { normalizeFieldKey } from "@/lib/form-fields";
 import type { ApplicationFormGroup } from "@/types/application";
 
-
-export function normalizeFieldKey(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9_\s-]/g, "")
-    .replace(/[\s-]+/g, "_");
-}
 
 export const BASIC_INFO_ITEMS: NonNullable<ApplicationFormGroup["items"]> = [
   {
