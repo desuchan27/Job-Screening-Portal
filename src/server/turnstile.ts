@@ -1,14 +1,15 @@
 import "server-only";
 import { headers } from "next/headers";
+import { env } from "@/env";
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 // Without a secret, development skips the check; production refuses, so a missing env var can't
 // silently turn the CAPTCHA off.
 export async function verifyTurnstile(token: string | undefined): Promise<boolean> {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const secret = env.TURNSTILE_SECRET_KEY;
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
+    if (env.NODE_ENV === "production") {
       console.error("[turnstile] TURNSTILE_SECRET_KEY is not set; refusing submissions.");
       return false;
     }

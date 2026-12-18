@@ -6,6 +6,7 @@ import {
   createApplicantSessionToken,
   verifyApplicantSessionToken,
 } from "@/server/applicant-session";
+import { env } from "@/env";
 
 const APPLY_PAGE = /^\/jobs\/[^/]+\/apply\/?$/;
 
@@ -28,7 +29,7 @@ export function proxy(request: NextRequest) {
 function withContentSecurityPolicy(request: NextRequest): NextResponse {
   const policy = buildContentSecurityPolicy({
     nonce: createNonce(),
-    isDev: process.env.NODE_ENV === "development",
+    isDev: env.NODE_ENV === "development",
     allow: CSP_ALLOW,
   });
   // Next.js reads the nonce from the request's policy and adds it to its own scripts.

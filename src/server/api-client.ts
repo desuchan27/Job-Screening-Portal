@@ -20,6 +20,7 @@ import {
   type RegisterUploadInput,
   type SubmitInput,
 } from "@/server/api-contract";
+import { env } from "@/env";
 
 export type FieldError = { path: string; message: string };
 
@@ -38,13 +39,6 @@ const failureEnvelope = z.object({ ok: z.literal(false), error: publicApiError }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 const AI_TIMEOUT_MS = 60_000;
-
-function apiConfig() {
-  const baseUrl = process.env.SCREENING_API_URL?.replace(/\/+$/, "");
-  const secret = process.env.PORTAL_API_SECRET;
-  if (!baseUrl || !secret) throw new Error("SCREENING_API_URL and PORTAL_API_SECRET must be set.");
-  return { baseUrl, secret };
-}
 
 export type ApplicantContext = { applicantIp: string | null; applicantSession: string | null };
 
@@ -66,7 +60,6 @@ async function call<S extends z.ZodType>(
   route: string,
   options: { body?: unknown; applicant?: boolean | ApplicantContext; timeoutMs?: number } = {},
 ): Promise<z.output<S>> {
-  const { baseUrl, secret } = apiConfig();
   const path = `/api/public/v1${route}`;
   const body = options.body === undefined ? "" : JSON.stringify(options.body);
   const applicant =
@@ -76,12 +69,12 @@ async function call<S extends z.ZodType>(
         ? options.applicant
         : {};
 
-  const res = await fetch(baseUrl + path, {
+  const res = await fetch(env.SCREENING_API_URL + path, {
     method,
     body: body || undefined,
     headers: {
       "content-type": "application/json",
-      ...signRequest({ method, path, body, ...applicant }, secret),
+      ...signRequest({ method, path, body, ...applicant }, env.PORTAL_API_SECRET),
     },
     signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     cache: "no-store",

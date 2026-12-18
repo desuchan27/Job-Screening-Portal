@@ -1,20 +1,13 @@
 import "server-only";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { env } from "@/env";
 
 export const APPLICANT_SESSION_COOKIE = "applicant_session";
 export const APPLICANT_SESSION_MAX_AGE_SECONDS = 2 * 60 * 60;
 
-function getSecret(): string {
-  const secret = process.env.APPLICANT_SESSION_SECRET;
-  if (!secret) {
-    throw new Error("APPLICANT_SESSION_SECRET is not set");
-  }
-  return secret;
-}
-
 function sign(sessionId: string): string {
-  return createHmac("sha256", getSecret()).update(sessionId).digest("base64url");
+  return createHmac("sha256", env.APPLICANT_SESSION_SECRET).update(sessionId).digest("base64url");
 }
 
 export function createApplicantSessionToken(): string {
