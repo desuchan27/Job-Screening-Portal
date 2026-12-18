@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import { clientEnv } from "@/env.client";
 
 type TurnstileApi = {
   render: (container: HTMLElement, options: Record<string, unknown>) => string;
@@ -20,7 +21,7 @@ interface TurnstileFieldProps {
   resetKey: number;
 }
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+const SITE_KEY = clientEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 // Managed mode: usually invisible, shows a check only when Cloudflare is unsure about the visitor.
 export function TurnstileField({ onToken, resetKey }: TurnstileFieldProps) {
