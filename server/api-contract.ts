@@ -59,6 +59,12 @@ export const submitInput = z.object({
   photoKey: fileKey.nullish(),
   documents: z.array(uploadedDocument).max(50).default([]),
   responses: z.record(z.string().max(100), z.unknown()),
+  // Both boxes must be ticked by the applicant (RA 10173); the notice version records which text they agreed to.
+  consent: z.object({
+    dataPrivacy: z.literal(true, "You must agree to the Privacy Notice to apply."),
+    accuracy: z.literal(true, "You must confirm that your information is true and correct."),
+    noticeVersion: z.string().trim().min(1).max(20),
+  }),
 });
 
 export const publicFormItem = z.object({
