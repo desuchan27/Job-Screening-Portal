@@ -84,8 +84,7 @@ export function DynamicFileUpload({
           onUploadComplete(result[0].ufsUrl);
         }
       }
-    } catch (error) {
-      console.error("Upload error:", error);
+    } catch {
       alert("Failed to upload file. Please try again.");
     } finally {
       setIsUploading(false);
@@ -200,8 +199,7 @@ export function DynamicFileUpload({
                                   onUploadComplete(result[0].ufsUrl);
                                 }
                               }
-                            } catch (error) {
-                              console.error("Upload error:", error);
+                            } catch {
                               alert("Failed to upload file. Please try again.");
                             } finally {
                               setIsUploading(false);

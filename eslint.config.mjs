@@ -10,8 +10,8 @@ const eslintConfig = defineConfig([
   {
     linterOptions: { reportUnusedDisableDirectives: "error" },
     rules: {
-      // warn and info stay allowed until HARD-03 adds a logger.
-      "no-console": ["error", { allow: ["error", "warn", "info"] }],
+      // Server logs go through src/lib/logger.ts, which redacts personal data.
+      "no-console": "error",
       "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -22,8 +22,8 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // Command-line scripts print their results.
-    files: ["scripts/**"],
+    // The logger writes to the console; command-line scripts print their results.
+    files: ["src/lib/logger.ts", "scripts/**"],
     rules: { "no-console": "off" },
   },
   // Last, so formatting rules that would fight Prettier are switched off.

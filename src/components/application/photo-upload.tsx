@@ -28,8 +28,7 @@ export function ApplicantImageUpload({ value, onChange }: ApplicantImageUploadPr
       if (result && result[0]) {
         onChange(result[0].ufsUrl);
       }
-    } catch (error) {
-      console.error("Upload error:", error);
+    } catch {
       alert("Failed to upload photo. Please try again.");
     } finally {
       setIsUploading(false);

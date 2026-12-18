@@ -1,8 +1,9 @@
 import { connection } from "next/server";
 import { JobBoard } from "@/components/jobs/job-board";
 import type { JobPosting } from "@/types/job";
-import { api } from "@/server/api-client";
+import { api, requestId } from "@/server/api-client";
 import type { PublicJobSummary } from "@/server/api-contract";
+import { logger } from "@/lib/logger";
 
 function toJobPosting(job: PublicJobSummary): JobPosting {
   return {
@@ -27,7 +28,7 @@ export default async function HomePage() {
   try {
     jobs = (await api.getJobs()).map(toJobPosting);
   } catch (error) {
-    console.error("[jobs] could not load job postings:", error);
+    logger.error("jobs.load_failed", { requestId: await requestId(), error });
     return (
       <main className="mx-auto flex max-w-7xl justify-center px-4 py-24 sm:px-6 lg:px-8">
         <div className="max-w-md rounded-lg border border-red-200 bg-red-50 p-6">
