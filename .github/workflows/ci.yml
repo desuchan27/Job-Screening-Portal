@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Placeholder values that pass src/env.ts; nothing in CI calls the admin API or Cloudflare.
+    # The Turnstile secret is Cloudflare's published always-pass test key.
+    env:
+      SCREENING_API_URL: http://127.0.0.1:3001
+      PORTAL_API_SECRET: ci-portal-api-secret-not-a-real-value-0000000000000000000000000000
+      APPLICANT_SESSION_SECRET: ci-applicant-session-secret-not-a-real-value-0000
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
