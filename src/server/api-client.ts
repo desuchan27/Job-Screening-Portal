@@ -54,6 +54,16 @@ async function applicantContext() {
   return { applicantIp, applicantSession };
 }
 
+// The proxy sets the ID on page requests. The UploadThing route runs outside it and outside the async
+// request context, so a fresh ID is used there. Unsigned: it only labels log lines.
+export async function requestId(): Promise<string> {
+  try {
+    return (await headers()).get("x-request-id") ?? crypto.randomUUID();
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
 async function call<S extends z.ZodType>(
   schema: S,
   method: "GET" | "POST" | "DELETE",
@@ -74,6 +84,7 @@ async function call<S extends z.ZodType>(
     body: body || undefined,
     headers: {
       "content-type": "application/json",
+      "x-request-id": await requestId(),
       ...signRequest({ method, path, body, ...applicant }, env.PORTAL_API_SECRET),
     },
     signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),

@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { env } from "@/env";
+import { logger } from "@/lib/logger";
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
@@ -10,7 +11,7 @@ export async function verifyTurnstile(token: string | undefined): Promise<boolea
   const secret = env.TURNSTILE_SECRET_KEY;
   if (!secret) {
     if (env.NODE_ENV === "production") {
-      console.error("[turnstile] TURNSTILE_SECRET_KEY is not set; refusing submissions.");
+      logger.error("turnstile.not_configured");
       return false;
     }
     return true;
@@ -29,7 +30,7 @@ export async function verifyTurnstile(token: string | undefined): Promise<boolea
     const result = (await res.json()) as { success?: boolean };
     return result.success === true;
   } catch (error) {
-    console.error("[turnstile] verification request failed:", error);
+    logger.error("turnstile.request_failed", { error });
     return false;
   }
 }

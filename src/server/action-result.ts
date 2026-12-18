@@ -1,6 +1,7 @@
 import "server-only";
 import type { z } from "zod";
-import { ApiError, type FieldError } from "@/server/api-client";
+import { ApiError, requestId, type FieldError } from "@/server/api-client";
+import { logger } from "@/lib/logger";
 
 export type ActionResult<T> =
   { ok: true; data: T } | { ok: false; code: string; message: string; fields?: FieldError[] };
@@ -32,7 +33,7 @@ export async function forward<S extends z.ZodType, T>(
   } catch (error) {
     if (error instanceof ApiError)
       return { ok: false, code: error.code, message: error.message, fields: error.fields };
-    console.error("[application] request to the screening API failed:", error);
+    logger.error("screening_api.call_failed", { requestId: await requestId(), error });
     return { ok: false, code: "INTERNAL", message: GENERIC_ERROR };
   }
 }

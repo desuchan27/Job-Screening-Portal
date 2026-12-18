@@ -35,6 +35,8 @@ function withContentSecurityPolicy(request: NextRequest): NextResponse {
   // Next.js reads the nonce from the request's policy and adds it to its own scripts.
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(CSP_HEADER, policy);
+  // Sent on to the admin API with every call this request makes, so both apps log the same ID.
+  if (!requestHeaders.has("x-request-id")) requestHeaders.set("x-request-id", crypto.randomUUID());
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set(CSP_HEADER, policy);
   return response;
