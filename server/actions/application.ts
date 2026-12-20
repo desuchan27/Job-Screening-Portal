@@ -43,7 +43,10 @@ export async function prefillApplication(raw: z.input<typeof prefillInput>) {
 const turnstileTokenInput = z.string().max(2048).nullish();
 
 export async function submitApplication(
-  raw: z.input<typeof submitInput> & { turnstileToken?: string | null },
+  raw: Omit<z.input<typeof submitInput>, "consent"> & {
+    consent: { dataPrivacy: boolean; accuracy: boolean; noticeVersion: string };
+    turnstileToken?: string | null;
+  },
 ): Promise<ActionResult<z.output<typeof submitResult>>> {
   const { turnstileToken, ...input } = raw;
   const token = turnstileTokenInput.safeParse(turnstileToken);
