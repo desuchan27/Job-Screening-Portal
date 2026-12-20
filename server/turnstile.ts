@@ -1,7 +1,9 @@
 import "server-only";
 import { headers } from "next/headers";
+import { z } from "zod";
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const siteverifyResult = z.object({ success: z.boolean() });
 
 // Without a secret, development skips the check; production refuses, so a missing env var can't
 // silently turn the CAPTCHA off.
@@ -25,8 +27,8 @@ export async function verifyTurnstile(token: string | undefined): Promise<boolea
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",
     });
-    const result = (await res.json()) as { success?: boolean };
-    return result.success === true;
+    const result = siteverifyResult.safeParse(await res.json());
+    return result.success && result.data.success;
   } catch (error) {
     console.error("[turnstile] verification request failed:", error);
     return false;
