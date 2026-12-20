@@ -10,10 +10,14 @@ import {
   publicJobDetail,
   publicApiError,
   publicJobList,
+  registerUploadResult,
+  removeUploadResult,
   submitResult,
+  uploadAllowanceResult,
   type EmailVerificationConfirmInput,
   type EmailVerificationInput,
   type PrefillInput,
+  type RegisterUploadInput,
   type SubmitInput,
 } from "@/server/api-contract";
 
@@ -42,6 +46,8 @@ function apiConfig() {
   return { baseUrl, secret };
 }
 
+export type ApplicantContext = { applicantIp: string | null; applicantSession: string | null };
+
 // The admin app rate-limits and tracks uploads per applicant, so these two values ride along in
 // signed headers that a browser can't forge.
 async function applicantContext() {
@@ -55,12 +61,13 @@ async function call<S extends z.ZodType>(
   schema: S,
   method: "GET" | "POST" | "DELETE",
   route: string,
-  options: { body?: unknown; applicant?: boolean; timeoutMs?: number } = {},
+  options: { body?: unknown; applicant?: boolean | ApplicantContext; timeoutMs?: number } = {},
 ): Promise<z.output<S>> {
   const { baseUrl, secret } = apiConfig();
   const path = `/api/public/v1${route}`;
   const body = options.body === undefined ? "" : JSON.stringify(options.body);
-  const applicant = options.applicant ? await applicantContext() : {};
+  const applicant =
+    options.applicant === true ? await applicantContext() : options.applicant ? options.applicant : {};
 
   const res = await fetch(baseUrl + path, {
     method,
@@ -92,6 +99,13 @@ export const api = {
     call(submitResult, "POST", "/applications", { body: input, applicant: true, timeoutMs: AI_TIMEOUT_MS }),
   requestEmailVerification: (input: EmailVerificationInput) =>
     call(emailVerificationResult, "POST", "/email-verifications", { body: input, applicant: true }),
+  // UploadThing runs these outside the page request, so the caller passes the applicant context.
+  checkUploadAllowed: (applicant: ApplicantContext) =>
+    call(uploadAllowanceResult, "POST", "/uploads/allowance", { applicant }),
+  registerUpload: (input: RegisterUploadInput, applicant: ApplicantContext) =>
+    call(registerUploadResult, "POST", "/uploads", { body: input, applicant }),
+  removeUpload: (key: string) =>
+    call(removeUploadResult, "DELETE", `/uploads/${encodeURIComponent(key)}`, { applicant: true }),
   confirmEmailVerification: (input: EmailVerificationConfirmInput) =>
     call(emailVerificationConfirmResult, "POST", "/email-verifications/confirm", { body: input, applicant: true }),
 };
